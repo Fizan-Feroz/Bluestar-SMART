@@ -3590,8 +3590,8 @@ html.modal-open body {
         return;
       }
       const current = state.targetTemp != null ? state.targetTemp : 24;
-      const step = state.fw >= 2 ? 0.5 : 1; // Older bridge firmware only takes whole degrees
-      let newTemp = Math.round((current + delta * step) / step) * step;
+      // Whole degrees only; a half degree set elsewhere moves to the next whole one
+      let newTemp = delta > 0 ? Math.floor(current) + delta : Math.ceil(current) + delta;
       if (newTemp < 16) newTemp = 16;
       if (newTemp > 30) newTemp = 30;
       playAudio('click');
