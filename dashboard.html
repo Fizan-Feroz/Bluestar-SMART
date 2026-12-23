@@ -10,63 +10,70 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Blue Star">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#05080f">
+  <meta name="theme-color" content="#141a21">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,300..700&display=swap" rel="stylesheet">
 
   <script>(function(){try{var t=localStorage.getItem('bluestar_theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
   <style>
+/* ------------------------------------------------------------------
+   Tokens. The page is the wall the unit hangs on.
+   Blue marks cooling and active controls; copper marks room heat and power.
+   ------------------------------------------------------------------ */
 :root {
   color-scheme: dark;
-  --bg: #0a0c10;
-  --surface: #11151c;
-  --surface-2: #181d26;
-  --surface-3: #202632;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #f2f5f9;
-  --text-2: #a7b1bf;
-  --text-3: #7f8a9a;
-  --accent: #4aa8ea;
-  --accent-ink: #06121d;
-  --accent-soft: rgba(74, 168, 234, 0.14);
-  --live: #4ade80;
-  --warn: #fbbf24;
-  --danger: #f87171;
-  --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.45);
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wall: #141a21;
+  --wall-lit: #27313c;
+  --bg: #141a21;
+  --surface: #1a222b;
+  --surface-2: #222c37;
+  --surface-3: #2d3945;
+  --line: rgba(214, 230, 245, 0.1);
+  --line-strong: rgba(214, 230, 245, 0.22);
+  --text: #edf2f6;
+  --text-2: #aebac6;
+  --text-3: #8d9baa;
+  --accent: #7dbdf0;
+  --accent-ink: #0a1a28;
+  --copper: #dc9566;
+  --live: #6fd09a;
+  --warn: #e9b949;
+  --danger: #f28b82;
+  --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   --nav-h: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f5f8;
-  --surface: #ffffff;
-  --surface-2: #eef2f6;
-  --surface-3: #e4eaf1;
-  --line: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(15, 23, 42, 0.16);
-  --text: #0e1620;
-  --text-2: #4a5565;
-  --text-3: #66717f;
-  --accent: #0b6fc2;
+  --wall: #d5dce2;
+  --wall-lit: #f0f3f5;
+  --bg: #e4e9ed;
+  --surface: #f7f9fa;
+  --surface-2: #e8edf1;
+  --surface-3: #dae1e7;
+  --line: rgba(22, 38, 54, 0.12);
+  --line-strong: rgba(22, 38, 54, 0.26);
+  --text: #14202b;
+  --text-2: #435261;
+  --text-3: #596877;
+  --accent: #0b4ea2;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(11, 111, 194, 0.09);
-  --live: #15803d;
-  --warn: #b45309;
-  --danger: #b91c1c;
-  --shadow-float: 0 20px 48px rgba(15, 23, 42, 0.12);
+  --copper: #96502a;
+  --live: #1b7546;
+  --warn: #8c5a00;
+  --danger: #b3261e;
+  --shadow-float: 0 18px 44px rgba(22, 38, 54, 0.18);
 }
 
 *,
@@ -85,19 +92,15 @@ html {
 body {
   height: 100vh;
   height: 100dvh;
-  width: 100%;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.5;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 240ms ease, color 240ms ease;
 }
 
 button,
@@ -115,149 +118,70 @@ button {
   touch-action: manipulation;
 }
 
-button:disabled {
-  cursor: default;
-  opacity: 0.38;
-}
-
 [hidden] {
   display: none !important;
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 8px;
+  outline-offset: 2px;
 }
 
-
-/* Disabled / Restricted Controls */
-.restricted,
 button:disabled,
-.feature-card:disabled,
-.seg-btn:disabled,
-.step:disabled {
-  opacity: 0.34 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-  filter: grayscale(40%);
+.restricted {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
-.feature-card.restricted {
-  opacity: 0.38 !important;
-  cursor: not-allowed !important;
-  pointer-events: auto !important; /* allows trigger of warning toast when clicked */
-}
-
-/* Luxury Feedback Toast */
-.feedback-toast {
-  position: fixed;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-24px);
-  z-index: 1000;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(92vw, 540px);
-  padding: 10px 22px;
-  border-radius: 999px;
-  background: rgba(14, 20, 29, 0.94);
-  color: #f2f5f9;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 220ms ease;
+/* Restricted features stay clickable so they can explain why */
+button:disabled {
   pointer-events: none;
-}
-.feedback-toast.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-.feedback-toast.warn {
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fef3c7;
-}
-html[data-theme="light"] .feedback-toast {
-  background: rgba(255, 255, 255, 0.96);
-  color: #0e1620;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
 }
 
 /* ------------------------------------------------------------------
    Top bar
    ------------------------------------------------------------------ */
 .top-nav {
-  position: relative;
+  position: absolute;
   z-index: 40;
-  flex: 0 0 auto;
+  top: 0;
+  left: 0;
+  right: 400px;
   height: calc(var(--nav-h) + var(--safe-top));
-  padding: var(--safe-top) calc(24px + var(--safe-right)) 0 calc(24px + var(--safe-left));
+  padding: var(--safe-top) 20px 0 calc(32px + var(--safe-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.top-nav > * {
+  pointer-events: auto;
 }
 
 .brand {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   min-width: 0;
-}
-
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.brand-mark svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  white-space: nowrap;
 }
 
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  color: var(--text);
-  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 115%;
 }
 
 .brand-model {
-  font-size: 12px;
-  color: var(--text-3);
-  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -265,7 +189,7 @@ html[data-theme="light"] .feedback-toast {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex: 0 0 auto;
 }
 
@@ -273,77 +197,64 @@ html[data-theme="light"] .feedback-toast {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  height: 40px;
   padding: 0 12px;
-  margin-right: 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-.status-pill:hover {
-  background: var(--surface-3);
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--danger);
   flex: 0 0 auto;
 }
 
-.status-pill.connected {
-  color: var(--text);
-}
-
 .status-pill.connected .status-dot {
   background: var(--live);
-  animation: livePulse 2.6s ease-in-out infinite;
 }
 
 .status-pill.connecting .status-dot {
   background: var(--warn);
 }
 
-@keyframes livePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); }
-  50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0); }
-}
-
 .icon-btn {
   width: 40px;
   height: 40px;
   flex: 0 0 auto;
-  border-radius: 12px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--text-2);
-  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
 }
 
-.icon-btn:hover {
-  background: var(--surface-2);
+.icon-btn:hover,
+.status-pill:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
 }
 
-.icon-btn:active {
-  transform: scale(0.96);
-}
-
 .icon-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   fill: currentColor;
 }
 
+.icon-btn svg.stroke,
+.seg-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .icon-btn[aria-pressed="false"] {
-  color: var(--text-3);
+  opacity: 0.55;
 }
 
 .theme-icon-sun,
@@ -357,51 +268,31 @@ html[data-theme="light"] .theme-icon-moon {
 }
 
 /* ------------------------------------------------------------------
-   App shell
+   Layout
    ------------------------------------------------------------------ */
 .app-main {
-  position: relative;
-  z-index: 10;
-  flex: 1 1 auto;
-  min-height: 0;
+  height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
-  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr) auto auto;
 }
 
-/* ------------------------------------------------------------------
-   Stage (3D)
-   ------------------------------------------------------------------ */
 .viewport-3d-arena {
+  grid-column: 1;
+  grid-row: 1 / -1;
   position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
   isolation: isolate;
-  background: var(--bg);
-}
-
-.stage-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(90% 70% at 50% 40%, transparent 0%, transparent 55%, rgba(0, 0, 0, 0.18) 100%);
-}
-
-html[data-theme="light"] .stage-backdrop {
-  background: radial-gradient(90% 70% at 50% 40%, rgba(255, 255, 255, 0.7) 0%, transparent 60%, rgba(15, 23, 42, 0.05) 100%);
+  background: radial-gradient(75% 65% at 38% 26%, var(--wall-lit) 0%, var(--wall) 100%);
 }
 
 #canvas3d-container {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  outline: none;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 #canvas3d-container:active {
@@ -414,132 +305,58 @@ html[data-theme="light"] .stage-backdrop {
   height: 100%;
 }
 
-.stage-top {
+/* Keeps the top bar readable when the white unit is zoomed in behind it */
+.viewport-3d-arena::after {
+  content: "";
   position: absolute;
-  z-index: 6;
-  top: 20px;
-  left: 24px;
-  right: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(var(--wall) 15%, color-mix(in srgb, var(--wall) 80%, transparent) 62%, transparent);
+  opacity: 0;
+  transition: opacity 300ms ease;
   pointer-events: none;
 }
 
-.camera-toolbar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  pointer-events: auto;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+.viewport-3d-arena.close-up::after {
+  opacity: 1;
 }
 
-.camera-toolbar::-webkit-scrollbar {
-  display: none;
+.camera-toolbar {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--nav-h) + var(--safe-top));
+  left: 20px;
+  display: flex;
 }
 
 .cam-btn {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 10px;
+  position: relative;
+  height: 40px;
+  padding: 0 12px;
   color: var(--text-2);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
-  transition: color 160ms ease, background-color 160ms ease;
 }
 
 .cam-btn:hover {
   color: var(--text);
-  background: var(--surface-2);
 }
 
 .cam-btn.active {
   color: var(--text);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent);
+  font-weight: 650;
 }
 
-.stage-hint {
-  font-size: 12px;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
-.telemetry {
+.cam-btn.active::after {
+  content: "";
   position: absolute;
-  z-index: 6;
-  left: 24px;
-  right: 24px;
-  bottom: 24px;
-  display: flex;
-  align-items: stretch;
-  width: min(100% - 0px, 560px);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  pointer-events: auto;
-}
-
-.tel-pill {
-  position: relative;
-  min-width: 0;
-  flex: 1 1 0;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tel-pill + .tel-pill::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 1px;
-  background: var(--line);
-}
-
-.tel-lbl {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tel-val {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.tel-val.glow-cyan {
-  color: var(--accent);
-}
-
-.tel-val.glow-emerald {
-  color: var(--live);
-}
-
-.tel-short {
-  display: none;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 2px;
+  background: var(--copper);
 }
 
 .model-loader {
@@ -550,9 +367,9 @@ html[data-theme="light"] .stage-backdrop {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  padding: 24px;
   color: var(--text-2);
   font-size: 13px;
-  background: var(--bg);
   transition: opacity 420ms ease, visibility 420ms ease;
   pointer-events: none;
 }
@@ -576,78 +393,156 @@ html[data-theme="light"] .stage-backdrop {
 }
 
 /* ------------------------------------------------------------------
-   Control panel
+   Thermostat: written on the wall below the unit
    ------------------------------------------------------------------ */
-.panel {
-  position: relative;
-  z-index: 20;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 24px 28px 32px;
-  background: var(--surface);
-  border-left: 1px solid var(--line);
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
 .hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  grid-column: 1;
+  grid-row: 2;
+  z-index: 10;
+  padding: 0 32px 24px calc(32px + var(--safe-left));
+  display: grid;
+  grid-template-columns: auto auto minmax(200px, 1fr) auto;
+  align-items: end;
+  column-gap: 28px;
+  pointer-events: none;
   transition: opacity 300ms ease;
 }
 
-.hero-head {
-  width: 100%;
+.hero > * {
+  pointer-events: auto;
+}
+
+.set-lbl {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.temp {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 1.32em;
+  font-size: clamp(88px, 13vh, 128px);
+  font-weight: 350;
+  font-stretch: 108%;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  margin: 10px 0 4px -0.04em;
+}
+
+.deg {
+  font-size: 0.42em;
+  line-height: 0.9;
+  letter-spacing: 0;
+  margin-left: 0.08em;
+}
+
+.stepper {
+  display: flex;
+  gap: 8px;
+}
+
+.step {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.step:hover {
+  background: var(--surface-3);
+}
+
+.step:active,
+.dock-step:active,
+.dock-power:active,
+.power-btn:active {
+  transform: translateY(1px);
+}
+
+.step svg,
+.dock-step svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* Temperature scale: copper = the room now, blue = where it is heading */
+.scale {
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.delta {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.scale-track {
+  position: relative;
+  height: 14px;
+  margin: 0 6px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--line-strong) 0 1px,
+    transparent 1px calc((100% - 1px) / 20)
+  );
+}
+
+.scale-fill {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--accent), var(--copper));
+  transition: left 500ms var(--ease), width 500ms var(--ease);
+}
+
+.scale-mark {
+  position: absolute;
+  bottom: -3px;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  background: var(--copper);
+  transition: left 500ms var(--ease);
+}
+
+.scale-mark.set {
+  background: var(--accent);
+}
+
+.scale-ends {
+  display: flex;
   justify-content: space-between;
-  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.room-val {
+  font-weight: 650;
+  color: var(--copper);
 }
 
 .power-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 14px 0 12px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 13px;
-  font-weight: 600;
-  transition: background-color 200ms ease, color 200ms ease;
+  height: 52px;
+  padding: 0 20px 0 18px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .power-btn:hover {
   background: var(--surface-3);
-  color: var(--text);
-}
-
-.power-icon {
-  position: relative;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1.8px solid currentColor;
-  flex: 0 0 auto;
-}
-
-.power-icon::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -3.5px;
-  width: 1.8px;
-  height: 5px;
-  border-radius: 2px;
-  background: currentColor;
-  transform: translateX(-50%);
 }
 
 .power-btn.on {
@@ -655,184 +550,95 @@ html[data-theme="light"] .stage-backdrop {
   color: var(--accent-ink);
 }
 
-.room {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.room-lbl {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.room-val {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.dial {
+.power-icon {
   position: relative;
-  width: 184px;
-  height: 184px;
-  margin: 8px 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  clip-path: polygon(-20% -40%, 120% -40%, 120% 120%, -20% 120%);
+  flex: 0 0 auto;
 }
 
-.dial-svg {
+.power-icon::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  pointer-events: none;
-  overflow: visible;
+  left: 50%;
+  top: -5px;
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+  transform: translateX(-50%);
 }
 
-.dial-track {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-
-.dial-progress {
-  fill: none;
-  stroke: url(#dialGradient);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 452.39;
-  stroke-dashoffset: 452.39;
-  transition: stroke-dashoffset 600ms var(--ease);
-}
-
-.dial-ticks {
-  display: none;
-}
-
-.dial-halo {
-  display: none;
-}
-
-.dial-center-info,
-.dial-center {
-  position: relative;
-  z-index: 2;
+/* Live readings */
+.telemetry {
+  grid-column: 1;
+  grid-row: 3;
+  z-index: 10;
+  margin: 0 32px 0 calc(32px + var(--safe-left));
+  padding: 14px 0 calc(20px + var(--safe-bottom));
+  border-top: 1px solid var(--line-strong);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.dial-label,
-.set-lbl {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.temp-readout,
-.temp {
+.tel-pill {
   display: flex;
-  align-items: flex-start;
-  font-family: var(--font-display);
-  font-size: 72px;
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
 }
 
-.temp-deg,
-.deg {
-  margin: 6px 0 0 4px;
-  font-size: 24px;
-  font-weight: 400;
+.tel-lbl {
+  font-size: 13px;
   color: var(--text-2);
-  letter-spacing: 0;
-}
-
-.climate-delta-badge,
-.delta {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--text-3);
-  text-align: center;
   white-space: nowrap;
 }
 
-.stepper-row,
-.stepper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
+.tel-val {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
-.step-btn,
-.step {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  background: var(--surface-2);
-  transition: background-color 160ms ease, transform 120ms ease;
-}
-
-.step-btn:hover,
-.step:hover {
-  background: var(--surface-3);
-}
-
-.step-btn:active,
-.step:active,
-.dock-step:active {
-  transform: scale(0.94);
-}
-
-.step-btn svg,
-.step svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.temp-range {
+.tel-short {
   display: none;
 }
 
-/* Control groups */
-.group {
+/* ------------------------------------------------------------------
+   Control panel
+   ------------------------------------------------------------------ */
+.panel {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 24px;
+  padding: 24px 28px 28px;
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
-.group-head,
-.section-title-wrap {
+.group-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 8px;
 }
 
-.group-title,
-.section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
+.group-title {
+  font-size: 14px;
+  font-weight: 650;
 }
 
-.group-value,
-.section-badge {
+.group-value {
   font-size: 13px;
   color: var(--text-2);
   white-space: nowrap;
@@ -841,45 +647,37 @@ html[data-theme="light"] .stage-backdrop {
   min-width: 0;
 }
 
-.pills,
-.seg-group {
-  position: relative;
+/* One track per setting, one filled choice */
+.pills {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
 }
 
-.pills.cols-6,
-.seg-group.cols-6 {
+.pills.cols-6 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.pills.cols-5,
-.seg-group.cols-5 {
+.pills.cols-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .seg-btn {
   min-width: 0;
-  min-height: 40px;
-  padding: 0 6px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
+  height: 38px;
+  padding: 0 2px;
+  border-radius: 7px;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 7px;
   color: var(--text-2);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 550;
   white-space: nowrap;
-  transition:
-    background-color 220ms var(--ease),
-    border-color 220ms var(--ease),
-    color 220ms var(--ease),
-    transform 120ms ease;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .seg-btn:hover {
@@ -887,156 +685,286 @@ html[data-theme="light"] .stage-backdrop {
   background: var(--surface-3);
 }
 
-.seg-btn:active {
-  transform: scale(0.97);
-}
-
 .seg-btn svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-  opacity: 0.85;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
 }
 
 .seg-btn.active {
-  color: var(--text);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
-.seg-btn.active svg {
-  color: var(--accent);
-  opacity: 1;
+.pills-louver {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 1fr);
+  gap: 8px;
 }
 
-.seg-btn span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-/* Smart features list */
 .feature-grid {
-  display: flex;
-  flex-direction: column;
   border-top: 1px solid var(--line);
 }
 
 .feature-card {
   width: 100%;
-  min-height: 52px;
-  padding: 0;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--text);
   text-align: left;
-  transition: background-color 160ms ease;
-}
-
-.feature-card:hover {
-  background: var(--surface-2);
-}
-
-.feature-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.feature-icon-box {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 auto;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  color: var(--text-2);
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-.feature-icon-box svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.feature-card.on .feature-icon-box {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .feature-name {
-  font-size: 14px;
   font-weight: 500;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.toggle-pill {
+.feature-note {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.toggle-pill,
+.plug-switch-track {
   position: relative;
+  display: block;
   flex: 0 0 auto;
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
   background: var(--surface-3);
-  transition: background-color 200ms var(--ease);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background-color 180ms ease;
 }
 
-.toggle-pill::after {
-  content: '';
+.toggle-pill::after,
+.plug-switch-thumb {
+  content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 4px;
+  left: 4px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--text-3);
-  transition: transform 200ms var(--ease), background-color 200ms var(--ease);
+  background: var(--text-2);
+  transition: transform 180ms var(--ease), background-color 180ms ease;
 }
 
 .feature-card.on .toggle-pill {
   background: var(--accent);
 }
 
-.feature-card.on .toggle-pill::after {
-  transform: translateX(16px);
-  background: var(--accent-ink);
+.plug-switch-btn.on .plug-switch-track {
+  background: var(--copper);
+}
+
+.feature-card.on .toggle-pill::after,
+.plug-switch-btn.on .plug-switch-thumb {
+  transform: translateX(18px);
+  background: var(--surface);
+}
+
+/* Energy */
+.energy-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.energy-val-main {
+  font-size: 34px;
+  font-weight: 400;
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--copper);
+}
+
+.energy-val-main .unit {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.energy-relay-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.plug-switch-btn {
+  padding: 9px 0;
+}
+
+.energy-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.energy-stat-lbl {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.energy-stat-num {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.btn-plug-cycle {
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-plug-cycle:hover {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
 .panel-foot {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
-  padding-top: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  white-space: nowrap;
 }
 
-.foot-dot,
-.deck-footer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-3);
+.sync-reconnect-btn {
+  text-align: right;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.sync-reconnect-btn:hover {
+  color: var(--text);
+}
+
+.spinning svg {
+  animation: spin 0.85s linear infinite;
+}
+
+/* Timer, season, care and running cost */
+.group[hidden],
+.feature-card[hidden],
+.rate-row[hidden] {
+  display: none;
+}
+
+.care-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.care-row:first-of-type {
+  border-top: 1px solid var(--line);
+}
+
+.care-name {
+  display: block;
+  font-weight: 500;
+}
+
+.care-note {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.care-btn {
   flex: 0 0 auto;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-#syncLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.care-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.care-btn:disabled {
+  opacity: 0.45;
+}
+
+.energy-cost {
+  display: block;
+  font-size: 13px;
+  color: var(--copper);
+}
+
+.rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.rate-row .form-input {
+  width: 96px;
+  height: 40px;
+  text-align: right;
 }
 
 /* ------------------------------------------------------------------
-   Modal / settings sheet
+   Toast
+   ------------------------------------------------------------------ */
+.feedback-toast {
+  position: fixed;
+  top: calc(16px + var(--safe-top));
+  left: 50%;
+  z-index: 1000;
+  max-width: min(92vw, 520px);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 550;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -16px);
+  transition: opacity 200ms ease, transform 200ms var(--ease), visibility 200ms ease;
+  pointer-events: none;
+}
+
+.feedback-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.feedback-toast.warn {
+  border-left: 4px solid var(--copper);
+}
+
+/* ------------------------------------------------------------------
+   Settings
    ------------------------------------------------------------------ */
 .modal-backdrop {
   position: fixed;
@@ -1046,17 +974,11 @@ html[data-theme="light"] .stage-backdrop {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 5, 9, 0.5);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(10, 16, 22, 0.55);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 240ms ease, visibility 240ms ease;
-}
-
-html[data-theme="light"] .modal-backdrop {
-  background: rgba(15, 23, 42, 0.28);
+  transition: opacity 200ms ease, visibility 200ms ease;
 }
 
 .modal-backdrop.open {
@@ -1068,77 +990,52 @@ html[data-theme="light"] .modal-backdrop {
 .modal-sheet {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 460px;
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  padding: 24px;
-  border-radius: 20px;
+  padding: 28px;
+  border-radius: 14px;
   background: var(--surface);
-  border: 1px solid var(--line);
   box-shadow: var(--shadow-float);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  transform: translateY(12px);
-  transition: transform 280ms var(--ease);
-}
-
-.modal-backdrop.open .modal-sheet {
-  transform: translateY(0);
+  gap: 18px;
 }
 
 .modal-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-right: 28px;
-}
-
-.modal-icon {
-  display: none;
-}
-
-.modal-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  padding-right: 44px;
 }
 
 .modal-title {
-  font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--text);
 }
 
 .modal-subtitle {
-  font-size: 13px;
   color: var(--text-2);
-  line-height: 1.5;
 }
 
 .modal-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   color: var(--text-2);
-  background: var(--surface-2);
 }
 
 .modal-close:hover {
   color: var(--text);
-  background: var(--surface-3);
+  background: var(--surface-2);
 }
 
 .modal-close svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
@@ -1148,31 +1045,21 @@ html[data-theme="light"] .modal-backdrop {
   gap: 12px;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .form-label {
-  font-size: 12px;
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-2);
 }
 
 .form-input {
   width: 100%;
-  height: 44px;
+  height: 46px;
   padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 14px;
-  outline: none;
-  user-select: text;
-  -webkit-user-select: text;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  font-size: 16px;
 }
 
 .form-input::placeholder {
@@ -1180,53 +1067,43 @@ html[data-theme="light"] .modal-backdrop {
 }
 
 .form-input:focus {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .modal-note {
-  display: flex;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface-2);
+  font-size: 13px;
   color: var(--text-2);
-  font-size: 12px;
-  line-height: 1.5;
 }
 
 .modal-note svg {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-  fill: var(--text-3);
+  display: none;
 }
 
 .btn-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 4px;
 }
 
 .btn-secondary,
-.btn-primary {
+.btn-primary,
+.btn-install {
   height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  font-size: 14px;
+  padding: 0 16px;
+  border-radius: 8px;
   font-weight: 600;
-  transition: background-color 160ms ease, transform 120ms ease;
+  white-space: nowrap;
 }
 
-.btn-secondary {
-  color: var(--text-2);
+.btn-secondary,
+.btn-install {
   background: var(--surface-2);
 }
 
-.btn-secondary:hover {
-  color: var(--text);
+.btn-secondary:hover,
+.btn-install:hover {
   background: var(--surface-3);
 }
 
@@ -1236,13 +1113,7 @@ html[data-theme="light"] .modal-backdrop {
 }
 
 .btn-primary:hover {
-  filter: brightness(1.06);
-}
-
-.btn-secondary:active,
-.btn-primary:active,
-.btn-install:active {
-  transform: scale(0.98);
+  filter: brightness(1.08);
 }
 
 .btn-install {
@@ -1250,28 +1121,14 @@ html[data-theme="light"] .modal-backdrop {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  transition: background-color 160ms ease;
-}
-
-.btn-install:hover {
-  background: var(--surface-2);
 }
 
 .btn-install svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ------------------------------------------------------------------
@@ -1282,12 +1139,10 @@ html[data-theme="light"] .modal-backdrop {
   inset: 0;
   z-index: 1000;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 24px;
   overflow-y: auto;
-  background: var(--bg);
-  transition: opacity 320ms var(--ease), visibility 320ms var(--ease);
+  background: radial-gradient(75% 65% at 50% 20%, var(--wall-lit) 0%, var(--wall) 100%);
+  transition: opacity 320ms ease, visibility 320ms ease;
 }
 
 .lock-overlay.unlocked {
@@ -1298,78 +1153,49 @@ html[data-theme="light"] .modal-backdrop {
 
 .lock-box {
   width: 100%;
-  max-width: 320px;
+  max-width: 300px;
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
 }
 
 .lock-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.lock-brand .brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-}
-
-.lock-brand .brand-mark svg {
-  width: 14px;
-  height: 14px;
-}
-
-.lock-shield {
-  display: none;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 115%;
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+  border-bottom: 3px solid var(--copper);
 }
 
 .lock-heading {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  text-align: center;
-  margin-top: 8px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .lock-desc {
-  max-width: 260px;
-  font-size: 13px;
   color: var(--text-2);
   text-align: center;
-  line-height: 1.5;
-}
-
-.lock-desc.error {
-  color: var(--danger);
 }
 
 .pin-display {
   display: flex;
-  gap: 16px;
-  margin: 8px 0 4px;
+  gap: 18px;
+  margin: 24px 0;
 }
 
 .pin-dot {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
-  background: transparent;
-  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+  border: 1.5px solid var(--text-3);
 }
 
 .pin-dot.filled {
   background: var(--text);
   border-color: var(--text);
-  transform: scale(1.1);
 }
 
 .pin-dot.error {
@@ -1380,23 +1206,16 @@ html[data-theme="light"] .modal-backdrop {
 .pin-keypad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   width: 100%;
 }
 
 .pad-key {
-  width: 100%;
-  height: 64px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
+  height: 62px;
+  border-radius: 10px;
   background: var(--surface-2);
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 500;
-  transition: background-color 140ms ease, transform 120ms ease;
+  font-size: 24px;
+  font-weight: 450;
 }
 
 .pad-key:hover {
@@ -1404,46 +1223,38 @@ html[data-theme="light"] .modal-backdrop {
 }
 
 .pad-key:active {
-  transform: scale(0.95);
-  background: var(--accent-soft);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .pad-key.util {
   background: transparent;
   color: var(--text-2);
-  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-}
-
-.pad-key.util:hover {
-  background: transparent;
-  color: var(--text);
 }
 
 .remember-toggle {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 4px;
-  font-size: 13px;
+  min-height: 44px;
+  margin-top: 12px;
   color: var(--text-2);
   cursor: pointer;
-  user-select: none;
 }
 
 .remember-toggle input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
+  width: 18px;
+  height: 18px;
   accent-color: var(--accent);
-  cursor: pointer;
 }
 
 .pin-hint {
   display: none;
-  font-size: 12px;
-  color: var(--text-3);
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 .pin-hint.visible {
@@ -1459,14 +1270,10 @@ html[data-theme="light"] .modal-backdrop {
   40%, 80% { transform: translateX(6px); }
 }
 
-/* ------------------------------------------------------------------
-   Mobile dock
-   ------------------------------------------------------------------ */
 .mobile-dock {
   display: none;
 }
 
-html.modal-open,
 html.modal-open body {
   overflow: hidden;
 }
@@ -1478,205 +1285,164 @@ html.modal-open body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+}
+
+/* Narrow laptops: the readout wraps before it crowds */
+@media (min-width: 1100px) and (max-width: 1320px) {
+  .hero {
+    column-gap: 18px;
+  }
+
+  .telemetry {
+    gap: 12px;
+  }
+
+  .tel-pill {
+    display: block;
+  }
+
+  .tel-lbl {
+    display: block;
   }
 }
 
 /* ------------------------------------------------------------------
-   Tablet
+   Tablet and phone: one column that scrolls
    ------------------------------------------------------------------ */
 @media (max-width: 1099px) {
   body {
-    overflow-y: auto;
-    overflow-x: hidden;
     height: auto;
-    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden auto;
+  }
+
+  .top-nav {
+    right: 0;
+    padding-left: calc(24px + var(--safe-left));
   }
 
   .app-main {
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
+    display: block;
+    height: auto;
+    max-width: 100%;
   }
 
   .viewport-3d-arena {
-    flex: 0 0 auto;
-    height: clamp(340px, 50svh, 520px);
-    border-bottom: 1px solid var(--line);
+    height: calc(clamp(380px, 52svh, 600px) + var(--safe-top));
+    background: radial-gradient(75% 65% at 38% 26%, var(--wall-lit) 0%, var(--bg) 100%);
   }
 
-  .panel {
-    flex: 0 0 auto;
-    overflow: visible;
-    width: 100%;
-    max-width: 560px;
-    margin: 0 auto;
-    padding: 28px 24px 40px;
-    gap: 32px;
-    border-left: 0;
-    background: var(--bg);
+  /* Let the airflow fade out before the stage ends */
+  #canvas3d-container {
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  .camera-toolbar {
+    left: 12px;
   }
 
   .hero {
-    padding-bottom: 8px;
+    padding: 28px 24px 24px;
   }
 
-  .stage-hint {
-    display: none;
+  .telemetry {
+    margin: 0 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .panel {
+    overflow: visible;
+    padding: 28px 24px 40px;
+    background: transparent;
+  }
+
+  .pills,
+  .step,
+  .power-btn {
+    background: var(--surface);
+  }
+
+  .power-btn.on {
+    background: var(--accent);
   }
 }
 
-/* ------------------------------------------------------------------
-   Phone
-   ------------------------------------------------------------------ */
 @media (max-width: 699px) {
   :root {
     --nav-h: 56px;
   }
 
   .top-nav {
-    position: sticky;
-    top: 0;
-    padding: var(--safe-top) calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+    padding: var(--safe-top) 6px 0 16px;
   }
 
-  .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-
-  .brand-name {
-    font-size: 15px;
-  }
-
-  .brand-model {
-    max-width: 150px;
-  }
-
-  .status-pill {
-    height: 32px;
-    padding: 0 10px;
-    margin-right: 0;
-    font-size: 12px;
-  }
-
-  .status-pill .status-text {
-    display: none;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-
-  .icon-btn svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  #soundBtn {
+  .brand-model,
+  #soundBtn,
+  #reconnectBtn {
     display: none;
   }
 
   .viewport-3d-arena {
-    height: clamp(300px, 46svh, 420px);
-  }
-
-  .stage-top {
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    height: calc(clamp(320px, 44svh, 420px) + var(--safe-top));
   }
 
   .camera-toolbar {
-    width: 100%;
-    justify-content: space-between;
+    left: 4px;
+    right: 4px;
   }
 
-  .cam-btn {
-    flex: 1 1 0;
-    justify-content: center;
-    padding: 0 6px;
-    height: 32px;
-    font-size: 12px;
+  .hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 20px 16px 20px;
+  }
+
+  /* The dock below carries these on phones */
+  .hero .stepper,
+  .hero .power-btn {
+    display: none;
+  }
+
+  .temp {
+    font-size: 84px;
   }
 
   .telemetry {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    width: auto;
+    margin: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 12px 16px;
   }
 
   .tel-pill {
-    padding: 10px 10px;
+    display: block;
   }
 
   .tel-lbl {
-    font-size: 11px;
-  }
-
-  .stepper {
-    display: none;
-  }
-
-  .tel-val {
-    font-size: 14px;
-  }
-
-  .tel-full {
-    display: none;
-  }
-
-  .tel-short {
-    display: inline;
+    display: block;
   }
 
   .panel {
-    padding: 20px 16px calc(120px + var(--safe-bottom));
-    gap: 24px;
-  }
-
-  .dial {
-    width: 176px;
-    height: 176px;
-  }
-
-  .temp-readout,
-  .temp {
-    font-size: 60px;
-  }
-
-  .temp-deg,
-  .deg {
-    font-size: 20px;
-  }
-
-  .step-btn,
-  .step {
-    width: 48px;
-    height: 48px;
+    padding: 24px 16px calc(116px + var(--safe-bottom));
   }
 
   .seg-btn {
-    min-height: 44px;
-    font-size: 12px;
-    padding: 0 3px;
+    height: 44px;
   }
 
-  .seg-group.cols-6 .seg-btn,
-  .pills.cols-6 .seg-btn {
-    font-size: 11px;
+  .cols-6 .seg-btn {
+    font-size: 12px;
   }
 
   .feature-card {
-    min-height: 56px;
+    min-height: 52px;
   }
 
-  .feature-name {
-    white-space: normal;
+  .btn-plug-cycle {
+    height: 44px;
   }
 
   .modal-backdrop {
@@ -1686,72 +1452,38 @@ html.modal-open body {
 
   .modal-sheet {
     max-width: none;
-    border-radius: 20px 20px 0 0;
-    padding: 24px 20px calc(24px + var(--safe-bottom));
-    max-height: 88dvh;
+    max-height: 90dvh;
+    border-radius: 14px 14px 0 0;
+    padding: 24px 16px calc(20px + var(--safe-bottom));
   }
 
-  .lock-overlay {
-    padding: 16px;
-  }
-
-  .lock-box {
-    gap: 14px;
-  }
-
-  .lock-heading {
-    font-size: 20px;
-  }
-
-  .pin-keypad {
-    gap: 10px;
-  }
-
-  .pad-key {
-    height: 60px;
+  .btn-row button {
+    flex: 1 1 auto;
   }
 
   .mobile-dock {
     position: fixed;
     z-index: 60;
-    left: calc(16px + var(--safe-left));
-    right: calc(16px + var(--safe-right));
-    bottom: calc(14px + var(--safe-bottom));
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 68px;
-    padding: 10px;
-    border-radius: 24px;
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-float);
-    backdrop-filter: blur(20px) saturate(120%);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line-strong);
   }
 
   .dock-step,
   .dock-power {
     flex: 0 0 auto;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
     display: grid;
     place-items: center;
     background: var(--surface-2);
-    color: var(--text);
-    transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
-  }
-
-  .dock-step svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-
-  .dock-power .power-icon {
-    width: 14px;
-    height: 14px;
   }
 
   .dock-power.on {
@@ -1759,229 +1491,27 @@ html.modal-open body {
     color: var(--accent-ink);
   }
 
-  .dock-power:active {
-    transform: scale(0.95);
-  }
-
   .dock-readout {
     flex: 1 1 auto;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
     text-align: center;
+    cursor: pointer;
   }
 
   .dock-mode {
-    font-size: 12px;
+    display: block;
+    font-size: 13px;
+    line-height: 1.2;
     color: var(--text-2);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
   }
 
   .dock-temp {
-    font-family: var(--font-display);
-    font-size: 22px;
+    display: block;
+    font-size: 24px;
     font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
   }
 }
-
-@media (max-width: 360px) {
-  .brand-model {
-    display: none;
-  }
-
-  .pills .seg-btn,
-  .seg-group .seg-btn {
-    font-size: 11px;
-  }
-}
-
-/* Settings install prompt */
-.btn-install[hidden] {
-  display: none;
-}
-
-
-    /* Tapo P110 Energy Panel */
-    .energy-panel {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .energy-hero {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .energy-hero-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(245, 158, 11, 0.12);
-      color: #f59e0b;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-    }
-
-    .energy-hero-icon svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-    }
-
-    .energy-hero-info {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .energy-val-main {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    .energy-val-main .unit {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-3);
-      margin-left: 2px;
-    }
-
-    .energy-lbl-main {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-3);
-      margin-top: 2px;
-    }
-
-    .energy-relay-wrap {
-      flex: 0 0 auto;
-    }
-
-    .plug-switch-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .plug-switch-track {
-      display: block;
-      width: 44px;
-      height: 24px;
-      border-radius: 12px;
-      background: var(--surface-3);
-      border: 1px solid var(--line);
-      position: relative;
-      transition: background-color 200ms ease, border-color 200ms ease;
-    }
-
-    .plug-switch-thumb {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    }
-
-    .plug-switch-btn.on .plug-switch-track {
-      background: #10b981;
-      border-color: #10b981;
-    }
-
-    .plug-switch-btn.on .plug-switch-thumb {
-      transform: translateX(20px);
-    }
-
-    .energy-stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .energy-stat-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .energy-stat-lbl {
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .energy-stat-num {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .energy-foot {
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .btn-plug-cycle {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--text-2);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background 150ms ease, color 150ms ease;
-    }
-
-    .btn-plug-cycle:hover {
-      background: var(--surface-3);
-      color: var(--text);
-    }
-
-    .btn-plug-cycle svg {
-      width: 12px;
-      height: 12px;
-      fill: currentColor;
-    }
-
   </style>
 </head>
 <body>
@@ -1989,23 +1519,22 @@ html.modal-open body {
   <!-- Top bar -->
   <header class="top-nav">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 2.4l2.42 6.96 7.34.28-5.82 4.55 2.02 7.04L12 17.1l-5.96 4.13 2.02-7.04L2.24 9.64l7.34-.28z"/></svg>
-      </div>
-      <div class="brand-text">
-        <span class="brand-name">Blue Star</span>
-        <span class="brand-model">IC318QNU · Smart inverter</span>
-      </div>
+      <span class="brand-name">Blue Star</span>
+      <span class="brand-model">IC318QNU split AC</span>
     </div>
 
     <div class="nav-actions">
-      <button class="status-pill" id="connPill" type="button" onclick="openConfigModal()" title="MQTT connection settings" aria-label="Connection status. Open MQTT settings." aria-haspopup="dialog">
+      <button class="status-pill" id="connPill" type="button" onclick="handlePillClick()" title="Connection status. Click to reconnect." aria-label="Connection status. Click to reconnect.">
         <span class="status-dot" aria-hidden="true"></span>
         <span class="status-text" id="connStatusText" aria-live="polite">Connecting</span>
       </button>
 
+      <button class="icon-btn" id="reconnectBtn" type="button" title="Reconnect to device" aria-label="Reconnect to device" onclick="reconnectDevice(true)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+
       <button class="icon-btn" id="themeBtn" type="button" title="Switch theme" aria-label="Switch to light theme" onclick="toggleTheme()">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a1 1 0 0 1 1 1V7a1 1 0 1 1-2 0V5.5a1 1 0 0 1 1-1zm0 11a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm7.5-3.5a1 1 0 0 1 1 1h0a1 1 0 1 1 0 0zM3.5 12a1 1 0 0 1 1-1H6a1 1 0 1 1 0 2H4.5a1 1 0 0 1-1-1zm13.27-6.27a1 1 0 0 1 1.42 0l1.06 1.06a1 1 0 1 1-1.42 1.42l-1.06-1.06a1 1 0 0 1 0-1.42zM5.7 17.73a1 1 0 0 1 1.42 0l1.06 1.06a1 1 0 0 1-1.42 1.42L5.7 19.15a1 1 0 0 1 0-1.42zm12.03 1.42a1 1 0 0 1 0-1.42l1.06-1.06a1 1 0 1 1 1.42 1.42l-1.06 1.06a1 1 0 0 1-1.42 0zM6.76 7.73a1 1 0 0 1-1.42 0L4.28 6.67a1 1 0 0 1 1.42-1.42l1.06 1.06a1 1 0 0 1 0 1.42z"/></svg>
+        <svg class="theme-icon-sun stroke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>
         <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
       </button>
 
@@ -2027,93 +1556,86 @@ html.modal-open body {
 
     <!-- 3D stage -->
     <section class="viewport-3d-arena" aria-label="Interactive 3D model of the air conditioner">
-      <div class="stage-backdrop" aria-hidden="true"></div>
       <div id="canvas3d-container" role="img" aria-label="Blue Star IC318QNU indoor unit. Drag to orbit, scroll to zoom."></div>
 
-      <div class="stage-top">
-        <div class="camera-toolbar" role="group" aria-label="Camera views">
-          <button class="cam-btn active" id="camBtnHero" type="button" aria-pressed="true" onclick="setCameraView('hero')">Hero</button>
-          <button class="cam-btn" id="camBtnAirflow" type="button" aria-pressed="false" onclick="setCameraView('airflow')">Airflow</button>
-          <button class="cam-btn" id="camBtnXray" type="button" aria-pressed="false" onclick="setCameraView('xray')">X-ray</button>
-          <button class="cam-btn" id="camBtnDisplay" type="button" aria-pressed="false" onclick="setCameraView('display')">Display</button>
-        </div>
-        <span class="stage-hint" aria-hidden="true">Drag to orbit · Scroll to zoom</span>
-      </div>
-
-      <div class="telemetry" role="group" aria-label="Live unit telemetry">
-        <div class="tel-pill">
-          <span class="tel-lbl"><span class="tel-full">Compressor</span><span class="tel-short">Comp.</span></span>
-          <span class="tel-val glow-cyan" id="compHzVal">—</span>
-        </div>
-        <div class="tel-pill">
-          <span class="tel-lbl">Coil temp</span>
-          <span class="tel-val" id="coilTempVal">—</span>
-        </div>
-        <div class="tel-pill">
-          <span class="tel-lbl"><span class="tel-full">Grid power</span><span class="tel-short">Power</span></span>
-          <span class="tel-val glow-cyan" id="gridPowerVal">—</span>
-        </div>
-        <div class="tel-pill">
-          <span class="tel-lbl">Run hours</span>
-          <span class="tel-val" id="compHoursVal">—</span>
-        </div>
-        <div class="tel-pill">
-          <span class="tel-lbl">Filter</span>
-          <span class="tel-val glow-emerald" id="filterConditionVal">—</span>
-        </div>
+      <div class="camera-toolbar" role="group" aria-label="Camera views">
+        <button class="cam-btn active" id="camBtnHero" type="button" aria-pressed="true" onclick="setCameraView('hero')">Unit</button>
+        <button class="cam-btn" id="camBtnAirflow" type="button" aria-pressed="false" onclick="setCameraView('airflow')">Airflow</button>
+        <button class="cam-btn" id="camBtnXray" type="button" aria-pressed="false" onclick="setCameraView('xray')">X-ray</button>
+        <button class="cam-btn" id="camBtnDisplay" type="button" aria-pressed="false" onclick="setCameraView('display')">Display</button>
       </div>
 
       <div class="model-loader" id="modelLoader" role="status" aria-live="polite">
         <span class="loader-ring" aria-hidden="true"></span>
-        <span>Loading digital twin…</span>
+        <span>Loading 3D view…</span>
       </div>
     </section>
 
+    <!-- Thermostat -->
+    <section class="hero" id="heroCard" aria-label="Thermostat">
+      <div>
+        <span class="set-lbl">Set to</span>
+        <div class="temp">
+          <span id="targetTempNum">--</span>
+          <span class="deg" id="tempDegree" aria-hidden="true">°</span>
+        </div>
+      </div>
+
+      <div class="stepper">
+        <button class="step" id="stepMinus" type="button" aria-label="Decrease temperature" onclick="adjustTemp(-1)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13H5v-2h14v2z"/></svg>
+        </button>
+        <button class="step" id="stepPlus" type="button" aria-label="Increase temperature" onclick="adjustTemp(+1)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </button>
+      </div>
+
+      <div class="scale">
+        <span class="delta" id="climateDeltaBadge">Waiting for AC connection…</span>
+        <div class="scale-track" aria-hidden="true">
+          <span class="scale-fill" id="scaleFill" hidden></span>
+          <span class="scale-mark" id="scaleRoom" hidden></span>
+          <span class="scale-mark set" id="scaleSet" hidden></span>
+        </div>
+        <div class="scale-ends">
+          <span aria-hidden="true">16°</span>
+          <span>Room <span class="room-val" id="ambientReadout">--</span></span>
+          <span aria-hidden="true">36°</span>
+        </div>
+      </div>
+
+      <button class="power-btn" id="mainPowerBtn" type="button" aria-pressed="false" onclick="togglePower()">
+        <span class="power-icon" aria-hidden="true"></span>
+        <span id="powerBtnText">Standby</span>
+      </button>
+    </section>
+
+    <!-- Live readings -->
+    <div class="telemetry" role="group" aria-label="Live unit telemetry">
+      <div class="tel-pill">
+        <span class="tel-lbl"><span class="tel-full">Compressor</span><span class="tel-short">Comp.</span></span>
+        <span class="tel-val" id="compHzVal">—</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-lbl">Coil temp</span>
+        <span class="tel-val" id="coilTempVal">—</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-lbl"><span class="tel-full">Power draw</span><span class="tel-short">Power</span></span>
+        <span class="tel-val" id="gridPowerVal">—</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-lbl">Run hours</span>
+        <span class="tel-val" id="compHoursVal">—</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-lbl">Filter</span>
+        <span class="tel-val" id="filterConditionVal">—</span>
+      </div>
+    </div>
+
     <!-- Controls -->
     <aside class="panel" aria-label="Climate controls">
-
-      <section class="hero" id="heroCard" aria-label="Thermostat">
-        <div class="hero-head">
-          <button class="power-btn" id="mainPowerBtn" type="button" aria-pressed="false" onclick="togglePower()">
-            <span class="power-icon" aria-hidden="true"></span>
-            <span id="powerBtnText">Standby</span>
-          </button>
-          <div class="room">
-            <span class="room-lbl">Room</span>
-            <span class="room-val" id="ambientReadout">--</span>
-          </div>
-        </div>
-
-        <div class="dial">
-          <svg class="dial-svg" viewBox="0 0 180 180" aria-hidden="true">
-            <defs>
-              <linearGradient id="dialGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#7cc3f2"/>
-                <stop offset="100%" stop-color="#4aa8ea"/>
-              </linearGradient>
-            </defs>
-            <circle class="dial-track" cx="90" cy="90" r="72"/>
-            <circle class="dial-progress" id="dialBar" cx="90" cy="90" r="72"/>
-          </svg>
-          <div class="dial-center">
-            <span class="set-lbl">Set temperature</span>
-            <div class="temp">
-              <span id="targetTempNum">--</span>
-              <span class="deg">°</span>
-            </div>
-            <span class="delta" id="climateDeltaBadge">Waiting for AC connection…</span>
-          </div>
-        </div>
-
-        <div class="stepper">
-          <button class="step" id="stepMinus" type="button" aria-label="Decrease temperature" onclick="adjustTemp(-1)" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13H5v-2h14v2z"/></svg>
-          </button>
-          <button class="step" id="stepPlus" type="button" aria-label="Increase temperature" onclick="adjustTemp(+1)" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-          </button>
-        </div>
-      </section>
 
       <section class="group">
         <div class="group-head">
@@ -2122,19 +1644,19 @@ html.modal-open body {
         </div>
         <div class="pills cols-4" role="group" aria-label="Operating mode">
           <button class="seg-btn active" id="modeBtn1" type="button" aria-pressed="true" onclick="setMode(1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>
             <span>Cool</span>
           </button>
           <button class="seg-btn" id="modeBtn2" type="button" aria-pressed="false" onclick="setMode(2)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.4 3.8 5.5 6.800 5.500 9.700a5.500 5.500 0 0 1-11 0c0-2.900 2.100-5.900 5.500-9.700z"/></svg>
             <span>Dry</span>
           </button>
           <button class="seg-btn" id="modeBtn3" type="button" aria-pressed="false" onclick="setMode(3)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm0 2c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6 2.69-6 6-6z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.600"/><path d="M12 10.400C11 6 13 3.500 15.500 4.500s1.500 5-2 6.600M13.600 12c4.400-1 6.900 1 5.900 3.500s-5 1.500-6.600-2M12 13.600c1 4.400-1 6.900-3.500 5.900s-1.500-5 2-6.600M10.400 12c-4.400 1-6.900-1-5.900-3.500s5-1.500 6.600 2"/></svg>
             <span>Fan</span>
           </button>
           <button class="seg-btn" id="modeBtn4" type="button" aria-pressed="false" onclick="setMode(4)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18h-2v-1.07A6 6 0 0 1 6.07 12H5v-2h1.07A6 6 0 0 1 11 6.07V5h2v1.07A6 6 0 0 1 17.93 11H19v2h-1.07A6 6 0 0 1 13 16.93z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 9A8 8 0 0 0 5 8.500M4.500 15A8 8 0 0 0 19 15.500M5 4v4.500h4.500M19 20v-4.500h-4.500"/></svg>
             <span>Auto</span>
           </button>
         </div>
@@ -2160,12 +1682,16 @@ html.modal-open body {
           <span class="group-title">Louver</span>
           <span class="group-value" id="vaneBadge">Auto swing</span>
         </div>
-        <div class="pills cols-5" role="group" aria-label="Louver direction">
+        <div class="pills-louver">
+        <div class="pills cols-4" role="group" aria-label="Louver direction">
           <button class="seg-btn active" id="vaneBtn0" type="button" aria-pressed="true" onclick="setVane(0)"><span>Swing</span></button>
           <button class="seg-btn" id="vaneBtn1" type="button" aria-pressed="false" onclick="setVane(1)"><span>Top</span></button>
           <button class="seg-btn" id="vaneBtn3" type="button" aria-pressed="false" onclick="setVane(3)"><span>Middle</span></button>
           <button class="seg-btn" id="vaneBtn5" type="button" aria-pressed="false" onclick="setVane(5)"><span>Low</span></button>
+        </div>
+        <div class="pills" style="grid-template-columns:minmax(0,1fr)">
           <button class="seg-btn" id="hSwingBtn" type="button" aria-pressed="false" onclick="toggleHSwing()"><span>4-way</span></button>
+        </div>
         </div>
       </section>
 
@@ -2184,76 +1710,106 @@ html.modal-open body {
 
       <section class="group">
         <div class="group-head">
-          <span class="group-title">Smart features</span>
+          <span class="group-title">Extras</span>
         </div>
         <div class="feature-grid">
           <button class="feature-card" id="cardTurbo" type="button" role="switch" aria-checked="false" onclick="toggleFeature('turbo')">
-            <span class="feature-info">
-              <span class="feature-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-              </span>
-              <span class="feature-name">Turbo cool (HC)</span>
-            </span>
+            <span class="feature-name">Turbo cool<span class="feature-note">HC</span></span>
             <span class="toggle-pill" aria-hidden="true"></span>
           </button>
 
           <button class="feature-card" id="cardEco" type="button" role="switch" aria-checked="false" onclick="toggleFeature('eco')">
-            <span class="feature-info">
-              <span class="feature-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>
-              </span>
-              <span class="feature-name">Eco mode</span>
-            </span>
+            <span class="feature-name">Eco mode</span>
             <span class="toggle-pill" aria-hidden="true"></span>
           </button>
 
           <button class="feature-card" id="cardSleep" type="button" role="switch" aria-checked="false" onclick="toggleFeature('sleep')">
-            <span class="feature-info">
-              <span class="feature-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 0 0-.19 20 10 10 0 0 0 8.35-4.48A9.98 9.98 0 0 1 12.3 2z"/></svg>
-              </span>
-              <span class="feature-name">Comfort sleep</span>
-            </span>
+            <span class="feature-name">Comfort sleep</span>
             <span class="toggle-pill" aria-hidden="true"></span>
           </button>
 
           <button class="feature-card on" id="cardLight" type="button" role="switch" aria-checked="true" onclick="toggleFeature('light')">
-            <span class="feature-info">
-              <span class="feature-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
-              </span>
-              <span class="feature-name">Display light</span>
-            </span>
+            <span class="feature-name">Display light</span>
             <span class="toggle-pill" aria-hidden="true"></span>
           </button>
 
           <button class="feature-card" id="cardC1" type="button" role="switch" aria-checked="false" onclick="toggleFeature('c1')">
-            <span class="feature-info">
-              <span class="feature-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
-              </span>
-              <span class="feature-name">C1 Full load</span>
-            </span>
+            <span class="feature-name">Full load<span class="feature-note">C1</span></span>
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </button>
+
+          <button class="feature-card" id="cardMute" type="button" role="switch" aria-checked="false" onclick="toggleFeature('mute')">
+            <span class="feature-name">Mute beeps<span class="feature-note">until the remote is used</span></span>
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </button>
+
+          <button class="feature-card" id="cardUnitF" type="button" role="switch" aria-checked="false" onclick="toggleFeature('unitF')" data-fw2 hidden>
+            <span class="feature-name">Show °F on the AC</span>
             <span class="toggle-pill" aria-hidden="true"></span>
           </button>
         </div>
       </section>
 
+      <section class="group" data-fw2 hidden>
+        <div class="group-head">
+          <span class="group-title" id="timerTitle">Turn off in</span>
+          <span class="group-value" id="timerBadge" aria-live="polite">No timer</span>
+        </div>
+        <div class="pills cols-6" role="group" aria-labelledby="timerTitle">
+          <button class="seg-btn timer-btn" type="button" onclick="setTimer(30)"><span>30 min</span></button>
+          <button class="seg-btn timer-btn" type="button" onclick="setTimer(60)"><span>1 h</span></button>
+          <button class="seg-btn timer-btn" type="button" onclick="setTimer(120)"><span>2 h</span></button>
+          <button class="seg-btn timer-btn" type="button" onclick="setTimer(240)"><span>4 h</span></button>
+          <button class="seg-btn timer-btn" type="button" onclick="setTimer(480)"><span>8 h</span></button>
+          <button class="seg-btn" id="timerCancelBtn" type="button" onclick="cancelTimers()"><span>Cancel</span></button>
+        </div>
+      </section>
+
+      <section class="group" data-fw2 hidden>
+        <div class="group-head">
+          <span class="group-title">Season</span>
+          <span class="group-value" id="seasonBadge">—</span>
+        </div>
+        <div class="pills cols-4" role="group" aria-label="Season mode">
+          <button class="seg-btn" id="seasonBtn0" type="button" aria-pressed="false" onclick="setSeason(0)"><span>Off</span></button>
+          <button class="seg-btn" id="seasonBtn1" type="button" aria-pressed="false" onclick="setSeason(1)"><span>Autumn</span></button>
+          <button class="seg-btn" id="seasonBtn2" type="button" aria-pressed="false" onclick="setSeason(2)"><span>Summer</span></button>
+          <button class="seg-btn" id="seasonBtn3" type="button" aria-pressed="false" onclick="setSeason(3)"><span>Monsoon</span></button>
+        </div>
+      </section>
+
+      <section class="group" data-fw2 hidden>
+        <div class="group-head">
+          <span class="group-title">Care</span>
+        </div>
+        <div class="care-row">
+          <div>
+            <span class="care-name">Filter</span>
+            <span class="care-note" id="filterNote">—</span>
+          </div>
+          <button class="care-btn" id="filterResetBtn" type="button" onclick="markFilterCleaned()">I cleaned it</button>
+        </div>
+        <div class="care-row">
+          <div>
+            <span class="care-name">Cooling check</span>
+            <span class="care-note" id="coolNote" aria-live="polite"></span>
+          </div>
+          <button class="care-btn" id="coolBtn" type="button" onclick="runCoolingCheck()">Check now</button>
+        </div>
+      </section>
+
       <section class="group" id="energyGroup">
         <div class="group-head">
-          <span class="group-title">Power & Energy (Tapo P110)</span>
+          <span class="group-title">Energy</span>
           <span class="group-value" id="plugStatusBadge">--</span>
         </div>
         <div class="energy-panel">
           <div class="energy-hero">
-            <div class="energy-hero-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-            </div>
             <div class="energy-hero-info">
               <div class="energy-val-main" id="plugPowerVal">-- <span class="unit">W</span></div>
-              <div class="energy-lbl-main">Active AC Power Draw</div>
             </div>
             <div class="energy-relay-wrap">
+              <span aria-hidden="true">Smart plug</span>
               <button class="plug-switch-btn on" id="plugRelayBtn" type="button" role="switch" aria-checked="true" aria-label="Smart plug socket power" onclick="togglePlugRelay()">
                 <span class="plug-switch-track"><span class="plug-switch-thumb"></span></span>
               </button>
@@ -2262,33 +1818,37 @@ html.modal-open body {
 
           <div class="energy-stats-row">
             <div class="energy-stat-col">
-              <span class="energy-stat-lbl">Today's energy</span>
+              <span class="energy-stat-lbl">Today</span>
               <span class="energy-stat-num" id="plugTodayKwh">-- kWh</span>
+              <span class="energy-cost" id="costToday"></span>
             </div>
             <div class="energy-stat-col">
-              <span class="energy-stat-lbl">Monthly energy</span>
+              <span class="energy-stat-lbl">This month</span>
               <span class="energy-stat-num" id="plugMonthKwh">-- kWh</span>
+              <span class="energy-cost" id="costMonth"></span>
             </div>
             <div class="energy-stat-col">
-              <span class="energy-stat-lbl">Today runtime</span>
+              <span class="energy-stat-lbl">Ran today</span>
               <span class="energy-stat-num" id="plugRuntimeVal">--</span>
             </div>
           </div>
 
+          <div class="rate-row">
+            <label for="rateInput">Electricity price, ₹ per unit (kWh)</label>
+            <input class="form-input" id="rateInput" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0.00" onchange="saveRate(this.value)">
+          </div>
+
           <div class="energy-foot">
-            <button class="btn-plug-cycle" type="button" onclick="cyclePlugPower()" title="Power-cycle the AC mains via smart plug">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-              <span>Hard reboot AC (5s)</span>
-            </button>
+            <button class="btn-plug-cycle" type="button" onclick="cyclePlugPower()" title="Power-cycle the AC mains via smart plug">Cut power for 5 seconds</button>
           </div>
         </div>
       </section>
 
       <footer class="panel-foot">
-        <span class="foot-dot" aria-hidden="true"></span>
-        <span>Megmeet MD50BS</span>
-        <span aria-hidden="true">·</span>
-        <span id="syncLabel">Offline</span>
+        <span>ESP32 bridge</span>
+        <button class="sync-reconnect-btn" id="syncReconnectBtn" type="button" onclick="reconnectDevice(true)" title="Click to reconnect / sync with device">
+          <span id="syncLabel">Offline</span>
+        </button>
       </footer>
 
     </aside>
@@ -2299,7 +1859,7 @@ html.modal-open body {
     <button class="dock-step" id="dockMinus" type="button" aria-label="Decrease temperature" onclick="adjustTemp(-1)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13H5v-2h14v2z"/></svg>
     </button>
-    <div class="dock-readout" aria-live="polite">
+    <div class="dock-readout" aria-live="polite" onclick="if (!state.online) reconnectDevice(true)" title="Status (tap to reconnect if offline)">
       <span class="dock-mode" id="dockMode">Offline</span>
       <span class="dock-temp" id="dockTemp">--</span>
     </div>
@@ -2360,6 +1920,10 @@ html.modal-open body {
 
       <div class="btn-row">
         <button class="btn-secondary" type="button" onclick="closeConfigModal()">Cancel</button>
+        <button class="btn-secondary" type="button" onclick="reconnectDevice(true); closeConfigModal();" title="Test & Reconnect now">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Reconnect now
+        </button>
         <button class="btn-primary" type="button" onclick="saveConfigModal()">Save and connect</button>
       </div>
     </div>
@@ -2368,12 +1932,7 @@ html.modal-open body {
   <!-- PIN lock -->
   <div class="lock-overlay" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
     <div class="lock-box" id="lockBox">
-      <div class="lock-brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 2.4l2.42 6.96 7.34.28-5.82 4.55 2.02 7.04L12 17.1l-5.96 4.13 2.02-7.04L2.24 9.64l7.34-.28z"/></svg>
-        </div>
-        <span>Blue Star</span>
-      </div>
+      <div class="lock-brand">Blue Star</div>
 
       <div class="lock-heading" id="lockHeading">Enter PIN</div>
       <div class="lock-desc" id="lockStatusMsg" aria-live="polite">Enter the 4-digit device PIN to continue.</div>
@@ -2397,7 +1956,7 @@ html.modal-open body {
         <button class="pad-key" type="button" aria-label="9" onclick="pressPin('9')">9</button>
         <button class="pad-key util" type="button" onclick="clearPin()">Clear</button>
         <button class="pad-key" type="button" aria-label="0" onclick="pressPin('0')">0</button>
-        <button class="pad-key util" type="button" aria-label="Backspace" onclick="backspacePin()">⌫</button>
+        <button class="pad-key util" type="button" aria-label="Delete last digit" onclick="backspacePin()">Delete</button>
       </div>
 
       <div class="pin-hint" id="pinHint">Default demo PIN: 1234</div>
@@ -2451,6 +2010,13 @@ html.modal-open body {
       p110_relay: 1,
       p110_online: 0,
       p110_runtime: null,
+      fw: 0,           // Bridge firmware level; 2 adds the controls marked data-fw2
+      timerOn: 0,      // Minutes left, 0 = none
+      timerOff: 0,
+      season: -1,      // 0=Off, 1=Autumn, 2=Summer, 3=Monsoon, -1=not reported
+      unitF: 0,
+      coilSeq: null,
+      filterBase: -1,  // AC on-hours when the filter was last cleaned
       soundEnabled: true,
       currentCameraView: 'hero',
       isXray: false,
@@ -2465,7 +2031,7 @@ html.modal-open body {
       const toast = document.getElementById("feedbackToast");
       if (!toast) return;
       toast.className = "feedback-toast show" + (type === 'warn' ? ' warn' : '');
-      toast.innerHTML = (type === 'warn' ? '⚠️ ' : 'ℹ️ ') + message;
+      toast.textContent = message;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.className = "feedback-toast";
@@ -2775,18 +2341,25 @@ html.modal-open body {
     // 2. THREE.JS 3D SCENE — HIGH-FIDELITY BLUE STAR DIGITAL TWIN
     // =========================================================================
     let scene, camera, renderer, clock = null;
-    let acGroup, facadeGroup, casingMesh, casingMat, panelMat;
+    let acGroup, facadeGroup, casingMesh, casingMat;
     let louverPivot, louverMesh, blowerDrum, displayMesh, displayCanvas, displayTexture;
-    let brandCanvas, brandTexture, logoMesh, ledMaterial, ledGlow;
-    let chamberMesh, xrayOutline;
-    let coilGroup, coilMat, airflowParticles, particlePositions, particleVelocities, particleLifespans;
+    let ductMesh, xrayOutline, coilGroup, coilMat;
+    let brandTexture, inverterTexture;
+    let wallShadow, wallOcclusion, airflowMesh;
     let raycaster, mouse;
     let ventVanes = [];
+    let printMaterials = [];
+    const stageLights = {};
+    let loaderDismissed = false;
+
+    // Louver angles are measured from the closed position, in radians.
+    // The closed flap already slopes up by about 0.37 rad, so 0.45 blows almost level.
     const LOUVER_CLOSED = 0;
-    const LOUVER_CYCLE = 3.2;
-    const LOUVER_SWEEP_MIN = 0.80;
-    const LOUVER_SWEEP_MAX = 1.24;
-    const LOUVER_STEPS = { 1: 0.72, 2: 0.82, 3: 0.92, 4: 1.0, 5: 1.1, 6: 0.92 };
+    const LOUVER_REST_SLOPE = 0.37;
+    const LOUVER_CYCLE = 6.4;
+    const LOUVER_SWEEP_MIN = 0.45;
+    const LOUVER_SWEEP_MAX = 1.3;
+    const LOUVER_STEPS = { 1: 0.45, 2: 0.66, 3: 0.87, 4: 1.08, 5: 1.3, 6: 0.87 };
     const louverSpring = { x: 0, v: 0 };
     const swingEnvelope = { x: 0, v: 0 };
 
@@ -2797,27 +2370,31 @@ html.modal-open body {
       spring.v += accel * dt;
       spring.x += spring.v * dt;
     }
-    let stageFloor;
-    let loaderDismissed = false;
-    let particleCount = 360;
 
+    // IC318QNU indoor unit: 95 x 31.7 x 22.3 cm
     const AC_W = 2.24;
     const AC_H = 0.755;
     const AC_D = 0.525;
-    const VENT_W = 1.98;
-    const VENT_H = 0.115;
-    const VENT_Y = -0.275;
-    const FRONT_Z = AC_D / 2;
+    const BACK_Z = -AC_D / 2;
+    const OUTLET_HALF = 0.975;      // half width of the air outlet
+    const OUTLET_TOP_Y = -0.303;
+    const OUTLET_BOTTOM_Y = -0.359;
+    const END_RX = 0.11;            // how far the rounded ends reach along the width
+    const END_INSET = 0.062;        // how far the ends pull in
+    const DISPLAY_X = 0.49;
+    const DISPLAY_Y = 0.01;
     const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+    const HERO_VIEW = { theta: -0.4, phi: 1.63 };
+    const ORBIT_LIMITS = { theta: 1.2, phiMin: 0.95, phiMax: 2.0 };
     const cameraOrbit = {
-      target: new THREE.Vector3(0, 0, 0),
-      radius: 3.8,
-      targetRadius: 3.8,
-      theta: 0.24,
-      targetTheta: 0.24,
-      phi: 1.4,
-      targetPhi: 1.4,
+      target: { x: 0, y: -0.02, z: 0 },
+      radius: 4.4,
+      targetRadius: 4.4,
+      theta: HERO_VIEW.theta,
+      targetTheta: HERO_VIEW.theta,
+      phi: HERO_VIEW.phi,
+      targetPhi: HERO_VIEW.phi,
       isDragging: false,
       lastX: 0,
       lastY: 0
@@ -2825,153 +2402,284 @@ html.modal-open body {
 
     const container = document.getElementById("canvas3d-container");
 
-    // ------------------------------------------------------------------
-    // Geometry helpers
-    // ------------------------------------------------------------------
-    function roundedRectShape(width, height, radius) {
-      const w = width / 2;
-      const h = height / 2;
-      const r = Math.min(radius, w, h);
-      const shape = new THREE.Shape();
-      shape.moveTo(-w + r, -h);
-      shape.lineTo(w - r, -h);
-      shape.quadraticCurveTo(w, -h, w, -h + r);
-      shape.lineTo(w, h - r);
-      shape.quadraticCurveTo(w, h, w - r, h);
-      shape.lineTo(-w + r, h);
-      shape.quadraticCurveTo(-w, h, -w, h - r);
-      shape.lineTo(-w, -h + r);
-      shape.quadraticCurveTo(-w, -h, -w + r, -h);
-      return shape;
+    // Hex colours are authored in sRGB; the renderer works in linear light.
+    function srgb(hex) {
+      return new THREE.Color(hex).convertSRGBToLinear();
     }
 
-    function roundedRectPath(width, height, radius) {
-      const w = width / 2;
-      const h = height / 2;
-      const r = Math.min(radius, w, h);
-      const path = new THREE.Path();
-      path.moveTo(-w + r, -h);
-      path.lineTo(w - r, -h);
-      path.quadraticCurveTo(w, -h, w, -h + r);
-      path.lineTo(w, h - r);
-      path.quadraticCurveTo(w, h, w - r, h);
-      path.lineTo(-w + r, h);
-      path.quadraticCurveTo(-w, h, -w, h - r);
-      path.lineTo(-w, -h + r);
-      path.quadraticCurveTo(-w, -h, -w + r, -h);
-      return path;
+    function smooth01(t) {
+      const x = Math.max(0, Math.min(1, t));
+      return x * x * (3 - 2 * x);
     }
 
-    function extrudedPanel(shape, depth, bevel, curveSegments) {
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: depth,
-        bevelEnabled: true,
-        bevelThickness: bevel,
-        bevelSize: bevel,
-        bevelSegments: 5,
-        curveSegments: curveSegments || 28
-      });
-      geometry.translate(0, 0, -depth / 2);
+    // ------------------------------------------------------------------
+    // Body profile: the side silhouette (z, y) that is swept across the width
+    // ------------------------------------------------------------------
+    const bodyProfile = (function () {
+      const corners = [
+        [BACK_Z, 0.3775, 0.012],
+        [0.185, 0.3775, 0.13],
+        [0.256, 0.10, 0.17],
+        [0.2625, -0.302, 0.022],
+        [0.105, -0.363, 0.05],
+        [0.0, -0.3775, 0.05],
+        [BACK_Z, -0.3775, 0.012]
+      ];
+      const raw = [[corners[0][0], corners[0][1]]];
+      for (let i = 1; i < corners.length - 1; i++) {
+        const [cz, cy, r] = corners[i];
+        const before = corners[i - 1];
+        const after = corners[i + 1];
+        const toward = (p) => {
+          const len = Math.hypot(p[0] - cz, p[1] - cy);
+          const trim = Math.min(r, len * 0.48);
+          return [cz + ((p[0] - cz) / len) * trim, cy + ((p[1] - cy) / len) * trim];
+        };
+        const a = toward(before);
+        const b = toward(after);
+        for (let k = 0; k <= 20; k++) {
+          const t = k / 20;
+          raw.push([
+            (1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * cz + t * t * b[0],
+            (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * cy + t * t * b[1]
+          ]);
+        }
+      }
+      const last = corners[corners.length - 1];
+      raw.push([last[0], last[1]]);
+
+      const lengths = [0];
+      for (let i = 1; i < raw.length; i++) {
+        lengths.push(lengths[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+      }
+      const total = lengths[lengths.length - 1];
+
+      const point = (s) => {
+        const clamped = Math.max(0, Math.min(total, s));
+        let i = 1;
+        while (i < lengths.length - 1 && lengths[i] < clamped) i++;
+        const span = lengths[i] - lengths[i - 1] || 1;
+        const t = (clamped - lengths[i - 1]) / span;
+        return [
+          raw[i - 1][0] + (raw[i][0] - raw[i - 1][0]) * t,
+          raw[i - 1][1] + (raw[i][1] - raw[i - 1][1]) * t
+        ];
+      };
+      const at = (s) => {
+        const p = point(s);
+        const a = point(s - 0.004);
+        const b = point(s + 0.004);
+        const dz = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const len = Math.hypot(dz, dy) || 1;
+        return { z: p[0], y: p[1], nz: -dy / len, ny: dz / len };
+      };
+      // Arc length where the front of the unit crosses a given height
+      const atHeight = (y) => {
+        for (let i = 1; i < raw.length; i++) {
+          if (raw[i][0] > 0 && raw[i - 1][1] > y && raw[i][1] <= y) {
+            const t = (raw[i - 1][1] - y) / (raw[i - 1][1] - raw[i][1]);
+            return lengths[i - 1] + (lengths[i] - lengths[i - 1]) * t;
+          }
+        }
+        return total;
+      };
+      return { total, at, atHeight };
+    })();
+
+    const S_OUTLET_TOP = bodyProfile.atHeight(OUTLET_TOP_Y);
+    const S_OUTLET_BOTTOM = bodyProfile.atHeight(OUTLET_BOTTOM_Y);
+
+    // A point on the body skin, raised by `lift` along the surface normal
+    function skinPoint(x, s, lift) {
+      const p = bodyProfile.at(s);
+      const fromEnd = Math.min(END_RX, AC_W / 2 - Math.abs(x));
+      const u = 1 - fromEnd / END_RX;
+      const inset = END_INSET * (1 - Math.sqrt(Math.max(0, 1 - u * u)));
+      const offset = (lift || 0) - inset;
+      // The outlet narrows slightly toward the bottom
+      const narrow = 1 - 0.022 * smooth01((s - S_OUTLET_TOP) / (S_OUTLET_BOTTOM - S_OUTLET_TOP));
+      const ax = Math.abs(x);
+      const warped = ax <= OUTLET_HALF
+        ? ax * narrow
+        : OUTLET_HALF * narrow + (ax - OUTLET_HALF) * ((AC_W / 2 - OUTLET_HALF * narrow) / (AC_W / 2 - OUTLET_HALF));
+      return [Math.sign(x) * warped, p.y + p.ny * offset, p.z + (p.nz > -0.5 ? p.nz * offset : 0)];
+    }
+
+    // Grid surface; `skip(i, j)` leaves a cell open
+    function gridGeometry(rows, cols, pointAt, skip) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      rows.forEach((row, i) => cols.forEach((col, j) => {
+        positions.push(...pointAt(row, col));
+        uvs.push(j / (cols.length - 1), i / (rows.length - 1));
+      }));
+      const w = cols.length;
+      for (let i = 0; i < rows.length - 1; i++) {
+        for (let j = 0; j < w - 1; j++) {
+          if (skip && skip(i, j)) continue;
+          const a = i * w + j;
+          indices.push(a, a + w, a + 1, a + w, a + w + 1, a + 1);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
       return geometry;
     }
 
-    function radialTexture(size, stops) {
+    function range(from, to, count) {
+      return Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
+    }
+
+    // Width stations, dense where the ends curve
+    function widthStations(limit) {
+      const half = limit || AC_W / 2;
+      const end = [];
+      for (let k = 0; k <= 14; k++) {
+        const x = AC_W / 2 - END_RX * (1 - Math.cos((k / 14) * Math.PI / 2));
+        if (x < half - 0.0005) end.push(x);
+      }
+      const right = [half, ...end].reverse();
+      const middle = range(-OUTLET_HALF, OUTLET_HALF, 26);
+      return [...right.map((x) => -x).reverse(), ...middle, ...right];
+    }
+
+    function buildCasingGeometry() {
+      const rows = [
+        ...range(0, S_OUTLET_TOP, 90),
+        ...range(S_OUTLET_TOP, S_OUTLET_BOTTOM, 10).slice(1),
+        ...range(S_OUTLET_BOTTOM, bodyProfile.total, 30).slice(1)
+      ];
+      const cols = widthStations();
+      return gridGeometry(rows, cols, (s, x) => skinPoint(x, s, 0), (i, j) => (
+        i >= 90 && i < 100 && cols[j] >= -OUTLET_HALF - 1e-6 && cols[j + 1] <= OUTLET_HALF + 1e-6
+      ));
+    }
+
+    function buildEndCapGeometry(side) {
+      const shape = new THREE.Shape();
+      const rows = range(0, bodyProfile.total, 120);
+      rows.forEach((s, i) => {
+        const p = skinPoint(side * AC_W / 2, s, 0);
+        if (i === 0) shape.moveTo(p[2], p[1]); else shape.lineTo(p[2], p[1]);
+      });
+      const geometry = new THREE.ShapeGeometry(shape);
+      geometry.rotateY(-Math.PI / 2);
+      geometry.translate(side * AC_W / 2, 0, 0);
+      return geometry;
+    }
+
+    // ------------------------------------------------------------------
+    // Textures
+    // ------------------------------------------------------------------
+    function canvasTexture(width, height, draw) {
       const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, size, size);
+      canvas.width = width;
+      canvas.height = height;
+      draw(canvas.getContext("2d"), width, height);
       const texture = new THREE.CanvasTexture(canvas);
-      texture.needsUpdate = true;
+      texture.encoding = THREE.sRGBEncoding;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return texture;
     }
 
-    function makeBrandCanvas() {
-      brandCanvas = document.createElement("canvas");
-      brandCanvas.width = 512;
-      brandCanvas.height = 128;
-      brandTexture = new THREE.CanvasTexture(brandCanvas);
-      if (renderer) brandTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      drawBrandTexture();
-    }
-
-    function drawBrandTexture() {
-      if (!brandCanvas) return;
-      const ctx = brandCanvas.getContext("2d");
-      ctx.clearRect(0, 0, brandCanvas.width, brandCanvas.height);
-
-      // Direct silkscreen brand emblem on front panel (clean, transparent background)
-      const cx = 58;
-      const cy = 64;
-      const outer = 30;
-      const inner = 13;
+    // Blue Star plate: outlined star box next to a solid blue wordmark
+    function drawBrand(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      const blue = "#0b4ea2";
+      const pad = 8;
+      const box = h - pad * 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pad, pad, box, box);
+      ctx.strokeStyle = blue;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(pad + 3, pad + 3, box - 6, box - 6);
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
-        const radius = i % 2 === 0 ? outer : inner;
-        const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-        const x = cx + Math.cos(angle) * radius;
-        const y = cy + Math.sin(angle) * radius;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const r = (i % 2 === 0 ? 0.36 : 0.145) * box;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        ctx.lineTo(pad + box / 2 + Math.cos(a) * r, pad + box / 2 + box * 0.03 + Math.sin(a) * r);
       }
       ctx.closePath();
-      ctx.fillStyle = "#0c4a6e";
-      ctx.fill();
-
-      ctx.fillStyle = "#0f2e4a";
-      ctx.textAlign = "left";
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      const left = pad + box + 12;
+      ctx.fillStyle = blue;
+      ctx.fillRect(left, pad, w - left - pad, box);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "700 50px Outfit, sans-serif";
-      ctx.fillText("BLUE STAR", 112, 65);
-
-      brandTexture.needsUpdate = true;
+      ctx.font = "700 expanded 66px Archivo, Arial, sans-serif";
+      ctx.fillText("BLUE STAR", left + (w - left - pad) / 2, h / 2 + 4, w - left - pad - 44);
     }
 
-    function roundedCanvasRect(ctx, x, y, width, height, radius) {
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + width - radius, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-      ctx.lineTo(x + width, y + height - radius);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-      ctx.lineTo(x + radius, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
-      ctx.closePath();
-    }
-
-    function createStudioEnvironment() {
-      if (!THREE.PMREMGenerator) return null;
-      const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x0a1a26);
-
-      const panelGeometry = new THREE.PlaneGeometry(9, 9);
-      const addPanel = (color, intensity, position, rotation) => {
-        const material = new THREE.MeshBasicMaterial({
-          color: color,
-          side: THREE.DoubleSide
+    // Thin-stroke INVERTER wordmark with the green mark in the E
+    function drawInverter(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 7;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#8d979d";
+      const top = 24;
+      const bottom = h - 24;
+      const mid = h / 2;
+      const glyphs = {
+        I: [8, [[[0, top], [0, bottom]]]],
+        N: [52, [[[0, bottom], [0, top], [52, bottom], [52, top]]]],
+        V: [58, [[[0, top], [29, bottom], [58, top]]]],
+        E: [48, [[[48, top], [0, top], [0, bottom], [48, bottom]], [[0, mid], [40, mid]]]],
+        R: [52, [[[0, bottom], [0, top], [50, top], [50, mid], [0, mid]], [[24, mid], [52, bottom]]]],
+        T: [54, [[[0, top], [54, top]], [[27, top], [27, bottom]]]]
+      };
+      let x = 16;
+      let marked = false;
+      "INVERTER".split("").forEach((letter) => {
+        const [advance, strokes] = glyphs[letter];
+        strokes.forEach((line, index) => {
+          if (letter === "E" && !marked && index === 1) return;
+          ctx.beginPath();
+          line.forEach(([px, py]) => ctx.lineTo(x + px, py));
+          ctx.stroke();
         });
-        material.color.multiplyScalar(intensity);
-        const mesh = new THREE.Mesh(panelGeometry, material);
-        mesh.position.set(position[0], position[1], position[2]);
-        mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
+        if (letter === "E" && !marked) {
+          marked = true;
+          ctx.fillStyle = "#7fbf3f";
+          ctx.beginPath();
+          ctx.moveTo(x + 6, mid - 13);
+          ctx.lineTo(x + 44, mid);
+          ctx.lineTo(x + 6, mid + 13);
+          ctx.closePath();
+          ctx.fill();
+        }
+        x += advance + 19;
+      });
+    }
+
+    // Soft neutral studio: one large overhead softbox and two side strips
+    function createStudioEnvironment() {
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0.2, 0.21, 0.22);
+      const plane = new THREE.PlaneGeometry(1, 1);
+      const addPanel = (level, tint, width, height, position) => {
+        const material = new THREE.MeshBasicMaterial({ color: srgb(tint).multiplyScalar(level), side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(plane, material);
+        mesh.scale.set(width, height, 1);
+        mesh.position.set(...position);
+        mesh.lookAt(0, 0, 0);
         envScene.add(mesh);
       };
-
-      addPanel(0xffffff, 2.2, [0, 6.0, 0.5], [Math.PI / 2, 0, 0]);
-      addPanel(0xbdefff, 1.1, [-5.0, 1.2, 2.0], [0, Math.PI / 2, 0]);
-      addPanel(0x2a9fce, 0.8, [5.0, 0.5, -1.5], [0, -Math.PI / 2, 0]);
-      addPanel(0xffffff, 0.65, [0, 0.5, 5.0], [0, 0, 0]);
-
+      addPanel(3.2, 0xffffff, 9, 4, [0, 6, 2.5]);
+      addPanel(1.5, 0xeaf3ff, 2.2, 7, [-6, 1, 3]);
+      addPanel(1.1, 0xfff4ea, 1.6, 6, [6, 0.5, 3.5]);
+      addPanel(0.5, 0xffffff, 8, 3, [0, -5, 3]);
       const generator = new THREE.PMREMGenerator(renderer);
-      const renderTarget = generator.fromScene(envScene, 0.035);
+      const target = generator.fromScene(envScene, 0.03);
       generator.dispose();
-      panelGeometry.dispose();
-      return renderTarget.texture;
+      plane.dispose();
+      return target.texture;
     }
 
     // ------------------------------------------------------------------
@@ -2980,665 +2688,536 @@ html.modal-open body {
     function init3D() {
       if (typeof THREE === "undefined") {
         const loader = document.getElementById("modelLoader");
-        if (loader) loader.innerHTML = "<span>3D library unavailable — controls remain active.</span>";
+        if (loader) loader.innerHTML = "<span>3D view needs an internet connection. Controls still work.</span>";
         return;
       }
 
       try {
         clock = new THREE.Clock();
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x05080f, 0.07);
+        camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
 
-        camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-
-        renderer = new THREE.WebGLRenderer({
-          antialias: true,
-          alpha: true,
-          powerPreference: "high-performance"
-        });
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(container.clientWidth, container.clientHeight);
         renderer.setClearColor(0x000000, 0);
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.9;
         container.appendChild(renderer.domElement);
 
         scene.environment = createStudioEnvironment();
 
         setupLighting();
+        buildWall();
         buildBlueStarAC();
-        buildParticles();
+        buildAirflow();
         setupOrbitListeners();
+        applyStageTheme(currentTheme());
 
         updateResponsiveCamera();
         cameraOrbit.radius = cameraOrbit.targetRadius;
         updateCameraFromOrbit();
 
-        window.addEventListener("resize", onWindowResize, { passive: true });
-        if (window.ResizeObserver) {
-          const resizeObserver = new ResizeObserver(() => updateResponsiveCamera());
-          resizeObserver.observe(container);
-        }
+        window.addEventListener("resize", updateResponsiveCamera, { passive: true });
+        if (window.ResizeObserver) new ResizeObserver(updateResponsiveCamera).observe(container);
 
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(() => {
-            drawBrandTexture();
-            updateDisplayTexture();
-          });
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load("700 66px Archivo").then(() => {
+            drawBrand(brandTexture.image.getContext("2d"), brandTexture.image.width, brandTexture.image.height);
+            brandTexture.needsUpdate = true;
+          }).catch(() => {});
         }
 
         animate();
       } catch (error) {
         console.error("3D scene failed:", error);
         const loader = document.getElementById("modelLoader");
-        if (loader) loader.innerHTML = "<span>3D view unavailable on this device.</span>";
+        if (loader) loader.innerHTML = "<span>3D view unavailable on this device. Controls still work.</span>";
       }
     }
 
     function setupLighting() {
-      scene.add(new THREE.AmbientLight(0xa9c8df, 0.18));
-      scene.add(new THREE.HemisphereLight(0xe8f9ff, 0x07111b, 0.4));
+      stageLights.sky = new THREE.HemisphereLight(0xffffff, srgb(0xb8c2cc), 0.3);
+      scene.add(stageLights.sky);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
-      keyLight.position.set(3.4, 4.4, 3.6);
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(2048, 2048);
-      keyLight.shadow.camera.near = 0.5;
-      keyLight.shadow.camera.far = 14;
-      keyLight.shadow.camera.left = -3.2;
-      keyLight.shadow.camera.right = 3.2;
-      keyLight.shadow.camera.top = 3.2;
-      keyLight.shadow.camera.bottom = -3.2;
-      keyLight.shadow.bias = -0.0007;
-      keyLight.shadow.radius = 4;
-      scene.add(keyLight);
+      const key = new THREE.DirectionalLight(0xffffff, 1);
+      key.position.set(-2.2, 3.6, 5);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.near = 1;
+      key.shadow.camera.far = 12;
+      key.shadow.camera.left = -1.9;
+      key.shadow.camera.right = 1.9;
+      key.shadow.camera.top = 1.5;
+      key.shadow.camera.bottom = -1.5;
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.012;
+      key.shadow.radius = 5;
+      scene.add(key);
+      stageLights.key = key;
 
-      const fillLight = new THREE.DirectionalLight(0x5dc9f5, 0.3);
-      fillLight.position.set(-4.0, 1.0, 3.0);
-      scene.add(fillLight);
-
-      const rimLight = new THREE.DirectionalLight(0x7de9ff, 0.55);
-      rimLight.position.set(-1.8, 1.6, -3.8);
-      scene.add(rimLight);
-
-      const topLight = new THREE.DirectionalLight(0xffffff, 0.24);
-      topLight.position.set(0.2, 4.5, 0.4);
-      scene.add(topLight);
-
-      const floorGlow = new THREE.PointLight(0x0ea5e9, 0.1, 4.5, 2);
-      floorGlow.position.set(0, -0.28, 0.9);
-      scene.add(floorGlow);
+      const fill = new THREE.DirectionalLight(srgb(0xdcebff), 0.2);
+      fill.position.set(4, 0.6, 3);
+      scene.add(fill);
+      stageLights.fill = fill;
     }
 
-    function buildStage() {
-      const floorMaterial = new THREE.MeshStandardMaterial({
-        color: 0x040910,
-        roughness: 0.7,
-        metalness: 0.1,
-        envMapIntensity: 0.14
+    // The unit hangs on the page itself: the wall only draws shadows
+    function buildWall() {
+      wallShadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.ShadowMaterial({ opacity: 0.2 }));
+      wallShadow.position.z = BACK_Z - 0.002;
+      wallShadow.receiveShadow = true;
+      scene.add(wallShadow);
+
+      const texture = canvasTexture(1024, 512, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        // Draw the blur only: the source shape sits off canvas
+        ctx.shadowColor = "rgba(0, 0, 0, 1)";
+        ctx.shadowBlur = 70;
+        ctx.shadowOffsetX = w * 2;
+        ctx.fillRect(w * 0.15 - w * 2, h * 0.24, w * 0.7, h * 0.5);
       });
-      stageFloor = new THREE.Mesh(new THREE.CircleGeometry(3.7, 96), floorMaterial);
-      stageFloor.rotation.x = -Math.PI / 2;
-      stageFloor.position.y = -0.56;
-      stageFloor.receiveShadow = true;
-      scene.add(stageFloor);
-
-      const ringMaterial = new THREE.MeshBasicMaterial({
-        color: 0x2e8db4,
-        transparent: true,
-        opacity: 0.2,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      const ring = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.445, 128), ringMaterial);
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = -0.552;
-      scene.add(ring);
-
-      const outerRing = new THREE.Mesh(
-        new THREE.RingGeometry(2.04, 2.052, 128),
-        new THREE.MeshBasicMaterial({
-          color: 0x2e8db4,
-          transparent: true,
-          opacity: 0.085,
-          side: THREE.DoubleSide,
-          depthWrite: false
-        })
+      wallOcclusion = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 1.6),
+        new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.3 })
       );
-      outerRing.rotation.x = -Math.PI / 2;
-      outerRing.position.y = -0.552;
-      scene.add(outerRing);
-
-      const shadowTexture = radialTexture(256, [
-        [0, "rgba(0, 0, 0, 0.72)"],
-        [0.42, "rgba(0, 0, 0, 0.34)"],
-        [1, "rgba(0, 0, 0, 0)"]
-      ]);
-      const contactShadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.05, 1.45),
-        new THREE.MeshBasicMaterial({
-          map: shadowTexture,
-          transparent: true,
-          opacity: 0.55,
-          depthWrite: false
-        })
-      );
-      contactShadow.rotation.x = -Math.PI / 2;
-      contactShadow.position.set(0, -0.551, 0.06);
-      scene.add(contactShadow);
-
-      const haloTexture = radialTexture(256, [
-        [0, "rgba(56, 189, 248, 0.52)"],
-        [0.3, "rgba(14, 165, 233, 0.2)"],
-        [0.7, "rgba(3, 105, 161, 0.05)"],
-        [1, "rgba(0, 0, 0, 0)"]
-      ]);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: haloTexture,
-        color: 0x4cc9f0,
-        transparent: true,
-        opacity: 0.16,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      }));
-      halo.position.set(0, 0.16, -1.7);
-      halo.scale.set(5.2, 3.1, 1);
-      scene.add(halo);
+      wallOcclusion.position.set(0, -0.05, BACK_Z - 0.001);
+      scene.add(wallOcclusion);
     }
 
     // ------------------------------------------------------------------
     // The digital twin
     // ------------------------------------------------------------------
+    // Lay a flat print on the curved front panel
+    function placeOnPanel(mesh, x, y, lift) {
+      const p = bodyProfile.at(bodyProfile.atHeight(y));
+      mesh.position.set(x, y + p.ny * lift, p.z + p.nz * lift);
+      mesh.rotation.x = -Math.asin(p.ny);
+      facadeGroup.add(mesh);
+    }
+
     function buildBlueStarAC() {
-      buildStage();
-
       acGroup = new THREE.Group();
-      acGroup.position.set(0, 0.02, 0);
       scene.add(acGroup);
-
       facadeGroup = new THREE.Group();
       acGroup.add(facadeGroup);
 
-      casingMat = new THREE.MeshPhysicalMaterial({
-        color: 0xeef3f8,
-        metalness: 0.015,
-        roughness: 0.28,
-        clearcoat: 0.38,
-        clearcoatRoughness: 0.26,
-        envMapIntensity: 0.45
+      const plastic = (hex, roughness) => new THREE.MeshPhysicalMaterial({
+        color: srgb(hex),
+        roughness: roughness,
+        metalness: 0,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.3,
+        side: THREE.DoubleSide
       });
+      casingMat = plastic(0xeceeef, 0.5);
+      const panelMat = plastic(0xf6f7f8, 0.34);
 
-      panelMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf7fafc,
-        metalness: 0.01,
-        roughness: 0.22,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.2,
-        envMapIntensity: 0.5
-      });
-
-      const louverMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf3f7fb,
-        metalness: 0.02,
-        roughness: 0.24,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.2,
-        envMapIntensity: 0.48
-      });
-
-      // --- Casing with a real air-outlet cutout -----------------------
-      const bodyShape = roundedRectShape(AC_W - 0.03, AC_H - 0.03, 0.125);
-      bodyShape.holes.push(offsetPath(roundedRectPath(VENT_W, VENT_H, 0.035), 0, VENT_Y));
-
-      const bodyGeometry = extrudedPanel(bodyShape, AC_D - 0.04, 0.02, 32);
-      casingMesh = new THREE.Mesh(bodyGeometry, casingMat);
+      // --- Body shell, open at the air outlet --------------------------
+      casingMesh = new THREE.Mesh(buildCasingGeometry(), casingMat);
       casingMesh.castShadow = true;
       casingMesh.receiveShadow = true;
       acGroup.add(casingMesh);
-
-      xrayOutline = createBodyOutline();
-      acGroup.add(xrayOutline);
-
-      // --- Removable front shell with seam -----------------------------
-      const panelShape = roundedRectShape(AC_W - 0.07, AC_H - 0.07, 0.112);
-      panelShape.holes.push(offsetPath(roundedRectPath(VENT_W, VENT_H, 0.035), 0, VENT_Y));
-      const panelGeometry = extrudedPanel(panelShape, 0.012, 0.005, 32);
-      const frontPanel = new THREE.Mesh(panelGeometry, panelMat);
-      frontPanel.position.z = FRONT_Z - 0.002;
-      frontPanel.castShadow = true;
-      frontPanel.receiveShadow = true;
-      facadeGroup.add(frontPanel);
-
-      // Subtle chrome seam running along the front edge
-      const seamMat = new THREE.MeshStandardMaterial({
-        color: 0x6f8799,
-        metalness: 0.9,
-        roughness: 0.3
+      [-1, 1].forEach((side) => {
+        const cap = new THREE.Mesh(buildEndCapGeometry(side), casingMat);
+        cap.castShadow = true;
+        acGroup.add(cap);
       });
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(AC_W - 0.1, 0.0035, 0.002), seamMat);
-      seam.position.set(0, -0.334, FRONT_Z + 0.006);
-      facadeGroup.add(seam);
 
-      // --- Recessed dark chamber behind the outlet ---------------------
-      const chamberMat = new THREE.MeshStandardMaterial({
-        color: 0x070c14,
-        roughness: 0.84,
-        metalness: 0.24
-      });
-      const chamber = new THREE.Mesh(
-        new THREE.BoxGeometry(VENT_W + 0.07, VENT_H + 0.06, 0.235),
-        chamberMat
+      // --- Lift-up front panel, raised with a soft rounded edge --------
+      const panelTop = 0.30;
+      const panelBottom = bodyProfile.atHeight(-0.262);
+      const panelHalf = AC_W / 2 - 0.012;
+      const panelMid = (panelTop + panelBottom) / 2;
+      const panelRows = [
+        ...range(panelTop, panelTop + 0.06, 16),
+        ...range(panelTop + 0.06, panelBottom - 0.06, 48).slice(1),
+        ...range(panelBottom - 0.06, panelBottom, 16).slice(1)
+      ];
+      const edgeCols = range(panelHalf - 0.09, panelHalf, 26);
+      const panelCols = [
+        ...edgeCols.map((x) => -x).reverse(),
+        ...range(-panelHalf + 0.09, panelHalf - 0.09, 24).slice(1, -1),
+        ...edgeCols
+      ];
+      const panelLift = (x, s) => {
+        const r = 0.055;
+        const qx = Math.abs(x) - panelHalf + r;
+        const qs = Math.abs(s - panelMid) - (panelBottom - panelTop) / 2 + r;
+        const edge = Math.min(Math.max(qx, qs), 0) + Math.hypot(Math.max(qx, 0), Math.max(qs, 0)) - r;
+        return -0.003 + 0.013 * Math.sqrt(smooth01(-edge / 0.016));
+      };
+      const panel = new THREE.Mesh(
+        gridGeometry(panelRows, panelCols, (s, x) => skinPoint(x, s, panelLift(x, s))),
+        panelMat
       );
-      chamber.position.set(0, VENT_Y, 0.012);
-      chamberMesh = chamber;
-      acGroup.add(chamber);
+      panel.castShadow = true;
+      panel.receiveShadow = true;
+      facadeGroup.add(panel);
 
-      // --- Cross-flow blower drum --------------------------------------
-      const drumCanvas = document.createElement("canvas");
-      drumCanvas.width = 512;
-      drumCanvas.height = 64;
-      const drumCtx = drumCanvas.getContext("2d");
-      drumCtx.fillStyle = "#121a24";
-      drumCtx.fillRect(0, 0, 512, 64);
-      for (let i = 0; i < 30; i++) {
-        drumCtx.fillStyle = i % 2 === 0 ? "#2a3748" : "#1b2532";
-        drumCtx.fillRect(i * 17.2, 0, 5.4, 64);
-      }
-      const drumTexture = new THREE.CanvasTexture(drumCanvas);
-      drumTexture.wrapS = THREE.RepeatWrapping;
-      drumTexture.repeat.set(5, 1);
-      drumTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-      blowerDrum = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.055, VENT_W - 0.1, 48, 1, true),
-        new THREE.MeshStandardMaterial({
-          map: drumTexture,
-          color: 0x6b7f96,
-          metalness: 0.55,
-          roughness: 0.46,
-          side: THREE.DoubleSide
-        })
+      // --- Copper lip between the panel and the outlet -----------------
+      const lipHalf = 1.03;
+      const lipBottom = bodyProfile.atHeight(-0.299);
+      const lipHeight = lipBottom - bodyProfile.atHeight(-0.262);
+      const lipEnd = range(lipHalf - 0.1, lipHalf, 22);
+      const lipCols = [...lipEnd.map((x) => -x).reverse(), ...range(-0.93, 0.93, 20).slice(1, -1), ...lipEnd];
+      const lip = new THREE.Mesh(
+        gridGeometry(range(0, 1, 14), lipCols, (v, x) => {
+          const taper = Math.sin(smooth01((lipHalf - Math.abs(x)) / 0.1) * Math.PI / 2);
+          const s = lipBottom - (1 - v) * lipHeight * taper;
+          return skinPoint(x, s, 0.001 + 0.013 * Math.pow(Math.sin(Math.PI * v), 0.55) * Math.sqrt(taper));
+        }),
+        new THREE.MeshStandardMaterial({ color: srgb(0x9c5c38), metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide })
       );
-      blowerDrum.rotation.z = Math.PI / 2;
-      blowerDrum.position.set(0, VENT_Y - 0.004, 0.07);
-      acGroup.add(blowerDrum);
+      lip.receiveShadow = true;
+      facadeGroup.add(lip);
 
-      // --- Vertical swing vanes ----------------------------------------
-      const vaneMat = new THREE.MeshStandardMaterial({
-        color: 0x3a4a5b,
-        metalness: 0.52,
-        roughness: 0.55
-      });
-      for (let i = 0; i < 13; i++) {
-        const vanePivot = new THREE.Group();
-        vanePivot.position.set(-0.84 + i * 0.14, VENT_Y - 0.004, 0.135);
-        const vane = new THREE.Mesh(
-          new THREE.BoxGeometry(0.004, VENT_H * 0.82, 0.082),
-          vaneMat
-        );
-        vanePivot.add(vane);
-        acGroup.add(vanePivot);
-        ventVanes.push(vanePivot);
-      }
+      buildOutlet();
+      buildLouver(plastic(0xf3f5f6, 0.4));
+      buildIntake(casingMat);
 
-      // --- Motorized horizontal louver ---------------------------------
-      louverPivot = new THREE.Group();
-      louverPivot.position.set(0, VENT_Y - VENT_H / 2 + 0.003, FRONT_Z + 0.006);
+      // --- Prints and hidden display -----------------------------------
+      const printMaterial = (texture) => {
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false });
+        printMaterials.push(material);
+        return material;
+      };
+      brandTexture = canvasTexture(720, 128, drawBrand);
+      placeOnPanel(new THREE.Mesh(new THREE.PlaneGeometry(0.236, 0.042), printMaterial(brandTexture)), -0.75, 0.195, 0.0112);
+      inverterTexture = canvasTexture(540, 112, drawInverter);
+      placeOnPanel(new THREE.Mesh(new THREE.PlaneGeometry(0.222, 0.046), printMaterial(inverterTexture)), 0.75, 0.2, 0.0112);
 
-      const bladeShape = roundedRectShape(VENT_W + 0.015, VENT_H + 0.012, 0.022);
-      const bladeGeometry = extrudedPanel(bladeShape, 0.014, 0.004, 28);
-      bladeGeometry.translate(0, (VENT_H + 0.012) / 2, 0);
-      louverMesh = new THREE.Mesh(bladeGeometry, louverMat);
-      louverMesh.castShadow = true;
-      louverPivot.add(louverMesh);
-      facadeGroup.add(louverPivot);
-
-      // Louver seam detail
-      const bladeLine = new THREE.Mesh(
-        new THREE.BoxGeometry(VENT_W - 0.02, 0.0028, 0.002),
-        new THREE.MeshStandardMaterial({ color: 0x9aabba, metalness: 0.55, roughness: 0.5 })
-      );
-      bladeLine.position.set(0, 0.032, 0.009);
-      louverPivot.add(bladeLine);
-
-      // --- Top intake grille -------------------------------------------
-      const grilleShape = roundedRectShape(1.6, 0.245, 0.06);
-      const grilleGeometry = extrudedPanel(grilleShape, 0.008, 0.003, 24);
-      grilleGeometry.rotateX(-Math.PI / 2);
-      const grille = new THREE.Mesh(
-        grilleGeometry,
-        new THREE.MeshStandardMaterial({ color: 0x101923, roughness: 0.72, metalness: 0.3 })
-      );
-      grille.position.set(0, AC_H / 2 - 0.026, -0.028);
-      facadeGroup.add(grille);
-
-      const slatMat = new THREE.MeshStandardMaterial({
-        color: 0x53677a,
-        metalness: 0.45,
-        roughness: 0.5
-      });
-      for (let i = 0; i < 29; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.0025, 0.205), slatMat);
-        slat.position.set(-0.72 + i * 0.0515, AC_H / 2 - 0.014, -0.03);
-        facadeGroup.add(slat);
-      }
-
-      // --- Hidden LED window (as on the real Q-series panel) -------------
       displayCanvas = document.createElement("canvas");
       displayCanvas.width = 512;
-      displayCanvas.height = 192;
+      displayCanvas.height = 256;
       displayTexture = new THREE.CanvasTexture(displayCanvas);
+      displayTexture.encoding = THREE.sRGBEncoding;
       displayTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       displayMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.285, 0.107),
-        new THREE.MeshBasicMaterial({
-          map: displayTexture,
-          transparent: true,
-          opacity: 1,
-          depthWrite: false,
-          toneMapped: false
-        })
+        new THREE.PlaneGeometry(0.26, 0.13),
+        new THREE.MeshBasicMaterial({ map: displayTexture, transparent: true, depthWrite: false, toneMapped: false })
       );
-      displayMesh.position.set(0.47, 0.035, FRONT_Z + 0.013);
-      facadeGroup.add(displayMesh);
+      placeOnPanel(displayMesh, DISPLAY_X, DISPLAY_Y, 0.0114);
       updateDisplayTexture();
 
-      // --- Brand badge + INVERTER wordmark --------------------------------
-      makeBrandCanvas();
-      logoMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.28, 0.07),
-        new THREE.MeshBasicMaterial({
-          map: brandTexture,
-          transparent: true,
-          depthWrite: false,
-          opacity: 1,
-          toneMapped: false
-        })
+      buildCoil();
+      xrayOutline = createBodyOutline();
+      acGroup.add(xrayOutline);
+    }
+
+    // Curved air duct, cross-flow blower and the vertical vanes
+    function buildOutlet() {
+      const top = bodyProfile.at(S_OUTLET_TOP);
+      const bottom = bodyProfile.at(S_OUTLET_BOTTOM);
+      const path = [
+        [top.z - 0.004, top.y + 0.002], [0.17, -0.25], [0.1, -0.205], [0.075, -0.12], [0.02, -0.03],
+        [-0.06, -0.03], [-0.125, -0.1], [-0.12, -0.19], [-0.05, -0.27], [0.03, -0.325],
+        [bottom.z - 0.002, bottom.y + 0.002]
+      ];
+      const ductMat = new THREE.MeshStandardMaterial({ color: srgb(0x353c43), roughness: 0.75, side: THREE.DoubleSide, envMapIntensity: 0.35 });
+      ductMesh = new THREE.Group();
+      const walls = new THREE.Mesh(gridGeometry(path, range(-OUTLET_HALF, OUTLET_HALF, 4), (p, x) => [x, p[1], p[0]]), ductMat);
+      walls.receiveShadow = true;
+      ductMesh.add(walls);
+      const side = new THREE.Shape();
+      path.forEach((p, i) => (i ? side.lineTo(p[0], p[1]) : side.moveTo(p[0], p[1])));
+      [-1, 1].forEach((dir) => {
+        const geometry = new THREE.ShapeGeometry(side);
+        geometry.rotateY(-Math.PI / 2);
+        geometry.translate(dir * (OUTLET_HALF - 0.004), 0, 0);
+        ductMesh.add(new THREE.Mesh(geometry, ductMat));
+      });
+      acGroup.add(ductMesh);
+
+      const bladeCount = 32;
+      const drumLength = OUTLET_HALF * 2 - 0.06;
+      const drumMat = new THREE.MeshStandardMaterial({ color: srgb(0x6b7680), roughness: 0.55, metalness: 0.15 });
+      blowerDrum = new THREE.Group();
+      blowerDrum.rotation.z = Math.PI / 2;
+      blowerDrum.position.set(0, -0.118, -0.03);
+      const blades = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, drumLength, 0.003), drumMat, bladeCount);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < bladeCount; i++) {
+        const a = (i / bladeCount) * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * 0.066, 0, Math.sin(a) * 0.066);
+        dummy.rotation.y = -a + 0.6;
+        dummy.updateMatrix();
+        blades.setMatrixAt(i, dummy.matrix);
+      }
+      blowerDrum.add(blades);
+      range(-drumLength / 2, drumLength / 2, 7).forEach((y) => {
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.076, 0.005, 40), drumMat);
+        disc.position.y = y;
+        blowerDrum.add(disc);
+      });
+      acGroup.add(blowerDrum);
+
+      const vaneMat = new THREE.MeshStandardMaterial({ color: srgb(0x626c75), roughness: 0.7 });
+      const vaneGeometry = new THREE.BoxGeometry(0.005, 0.088, 0.088);
+      range(-0.87, 0.87, 14).forEach((x) => {
+        const mount = new THREE.Group();
+        mount.position.set(x, -0.274, 0.092);
+        mount.rotation.x = 0.58;
+        const vane = new THREE.Mesh(vaneGeometry, vaneMat);
+        mount.add(vane);
+        acGroup.add(mount);
+        ventVanes.push(vane);
+      });
+    }
+
+    // One full-width flap, hinged along its rear edge as on the real unit
+    function buildLouver(material) {
+      const front = skinPoint(0, S_OUTLET_TOP + 0.004, 0);
+      const hinge = skinPoint(0, S_OUTLET_BOTTOM - 0.002, 0);
+      const dy = front[1] - hinge[1];
+      const dz = front[2] - hinge[2];
+      const length = Math.hypot(dy, dz);
+      const wide = OUTLET_HALF - 0.005;
+      const narrow = wide * 0.978;
+      const bevel = 0.003;
+      const shape = new THREE.Shape();
+      shape.moveTo(-narrow + bevel, bevel);
+      shape.lineTo(narrow - bevel, bevel);
+      shape.lineTo(wide - bevel, length - bevel);
+      shape.lineTo(-wide + bevel, length - bevel);
+      shape.closePath();
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.006, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4
+      });
+      geometry.translate(0, 0, -0.009);
+      geometry.rotateX(Math.atan2(dz, dy));
+
+      louverPivot = new THREE.Group();
+      louverPivot.position.set(0, hinge[1], hinge[2]);
+      louverMesh = new THREE.Mesh(geometry, material);
+      louverMesh.receiveShadow = true;
+      louverPivot.add(louverMesh);
+      facadeGroup.add(louverPivot);
+    }
+
+    // Top air intake: dark opening behind moulded white slats
+    function buildIntake(material) {
+      const top = AC_H / 2;
+      const opening = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.98, 0.3),
+        new THREE.MeshStandardMaterial({ color: srgb(0x2b3138), roughness: 0.9, envMapIntensity: 0.3 })
       );
-      logoMesh.position.set(-0.85, 0.17, FRONT_Z + 0.0125);
-      facadeGroup.add(logoMesh);
+      opening.rotation.x = -Math.PI / 2;
+      opening.position.set(0, top + 0.0008, -0.075);
+      facadeGroup.add(opening);
+      const addBars = (geometry, places) => {
+        const bars = new THREE.InstancedMesh(geometry, material, places.length);
+        const matrix = new THREE.Matrix4();
+        places.forEach(([x, z], i) => bars.setMatrixAt(i, matrix.makeTranslation(x, top + 0.003, z)));
+        facadeGroup.add(bars);
+      };
+      addBars(new THREE.BoxGeometry(2.0, 0.007, 0.008), range(-0.225, 0.075, 12).map((z) => [0, z]));
+      addBars(new THREE.BoxGeometry(0.014, 0.009, 0.3), range(-0.99, 0.99, 9).map((x) => [x, -0.075]));
+    }
 
-      const inverterCanvas = document.createElement("canvas");
-      inverterCanvas.width = 512;
-      inverterCanvas.height = 100;
-      const inverterCtx = inverterCanvas.getContext("2d");
-      inverterCtx.clearRect(0, 0, 512, 100);
-      inverterCtx.textBaseline = "middle";
-      inverterCtx.font = "600 46px 'Plus Jakarta Sans', sans-serif";
-      inverterCtx.fillStyle = "rgba(74, 95, 107, 0.9)";
-      const inverterWidth = inverterCtx.measureText("INVERTER").width;
-      inverterCtx.fillText("INVERTER", 256 - inverterWidth / 2, 54);
-      inverterCtx.fillStyle = "rgba(62, 154, 91, 0.95)";
-      inverterCtx.fillRect(256 + 16, 26, 5, 32);
-      const inverterTexture = new THREE.CanvasTexture(inverterCanvas);
-      inverterTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      const inverterMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.26, 0.051),
-        new THREE.MeshBasicMaterial({
-          map: inverterTexture,
-          transparent: true,
-          depthWrite: false,
-          toneMapped: false
-        })
-      );
-      inverterMesh.position.set(0.85, 0.17, FRONT_Z + 0.0125);
-      facadeGroup.add(inverterMesh);
-
-      // --- Signature bronze accent above the outlet ----------------------
-      const bronzeStripShape = roundedRectShape(AC_W - 0.30, 0.019, 0.0095);
-      const bronzeStripGeometry = extrudedPanel(bronzeStripShape, 0.007, 0.002, 24);
-      const bronzeStrip = new THREE.Mesh(
-        bronzeStripGeometry,
-        new THREE.MeshStandardMaterial({
-          color: 0xb87c53,
-          metalness: 0.88,
-          roughness: 0.24,
-          envMapIntensity: 0.7
-        })
-      );
-      bronzeStrip.position.set(0, -0.193, FRONT_Z + 0.009);
-      facadeGroup.add(bronzeStrip);
-
-      // --- Status LED ----------------------------------------------------
-      ledMaterial = new THREE.MeshBasicMaterial({ color: 0x8beeff, transparent: true, opacity: 1 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 16, 16), ledMaterial);
-      led.position.set(0.65, 0.035, FRONT_Z + 0.013);
-      facadeGroup.add(led);
-
-      ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: radialTexture(128, [
-          [0, "rgba(139, 238, 255, 0.95)"],
-          [0.22, "rgba(56, 189, 248, 0.5)"],
-          [1, "rgba(56, 189, 248, 0)"]
-        ]),
-        color: 0x6fe9ff,
-        transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        depthTest: false
-      }));
-      ledGlow.scale.set(0.034, 0.034, 1);
-      ledGlow.renderOrder = 4;
-      ledGlow.position.copy(led.position);
-      facadeGroup.add(ledGlow);
-
-      // --- Internal evaporator (X-Ray view) ------------------------------
+    // A-shaped evaporator wrapped over the blower (X-ray view)
+    function buildCoil() {
       coilGroup = new THREE.Group();
       coilGroup.visible = false;
       acGroup.add(coilGroup);
 
       coilMat = new THREE.MeshStandardMaterial({
-        color: 0x59c9ec,
-        emissive: 0x0b5673,
-        emissiveIntensity: 0.45,
-        metalness: 0.68,
-        roughness: 0.3,
-        transparent: true,
-        opacity: 0.72
+        color: srgb(0x7fc4e8), emissive: srgb(0x1c86c4), emissiveIntensity: 0.5,
+        metalness: 0.3, roughness: 0.4, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false
       });
+      const outline = [
+        [0.2, -0.16], [0.2, 0.08], [0.06, 0.3], [-0.02, 0.3], [-0.21, 0.06],
+        [-0.14, 0.02], [0.01, 0.2], [0.13, 0.05], [0.13, -0.16]
+      ];
+      const shape = new THREE.Shape();
+      outline.forEach((p, i) => (i ? shape.lineTo(p[0], p[1]) : shape.moveTo(p[0], p[1])));
+      const fin = new THREE.ShapeGeometry(shape);
+      fin.rotateY(-Math.PI / 2);
+      const xs = range(-0.92, 0.9, 84);
+      const fins = new THREE.InstancedMesh(fin, coilMat, xs.length);
+      const matrix = new THREE.Matrix4();
+      xs.forEach((x, i) => fins.setMatrixAt(i, matrix.makeTranslation(x, 0, 0)));
+      coilGroup.add(fins);
 
-      for (let i = 0; i < 36; i++) {
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.0045, 0.31, 0.19), coilMat);
-        fin.position.set(-0.86 + i * 0.049, 0.085, -0.02);
-        coilGroup.add(fin);
-      }
-
-      const copperMat = new THREE.MeshStandardMaterial({
-        color: 0xc98157,
-        metalness: 0.9,
-        roughness: 0.3
-      });
-      for (let i = 0; i < 5; i++) {
-        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.0115, 0.0115, 1.79, 14), copperMat);
-        pipe.rotation.z = Math.PI / 2;
-        pipe.position.set(0, -0.005 + i * 0.052, -0.1 + i * 0.012);
-        coilGroup.add(pipe);
-      }
-
-      const headerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.3, 14), copperMat);
-      headerPipe.position.set(-0.9, 0.09, -0.08);
-      coilGroup.add(headerPipe);
-
-      acGroup.traverse((object) => {
-        if (object.isMesh && object !== casingMesh) {
-          object.receiveShadow = true;
-        }
+      const copper = new THREE.MeshStandardMaterial({ color: srgb(0xc87a4a), metalness: 0.75, roughness: 0.32 });
+      const tubes = [[0.165, -0.12], [0.165, -0.04], [0.165, 0.04], [0.135, 0.12], [0.085, 0.195], [0.02, 0.255], [-0.05, 0.205], [-0.105, 0.135], [-0.16, 0.065]];
+      tubes.forEach(([z, y], i) => {
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.88, 14), copper);
+        tube.rotation.z = Math.PI / 2;
+        tube.position.set(0, y, z);
+        coilGroup.add(tube);
+        if (i === tubes.length - 1) return;
+        const next = tubes[i + 1];
+        const side = i % 2 ? -1 : 1;
+        const bend = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(side * 0.94, y, z),
+          new THREE.Vector3(side * 1.03, (y + next[1]) / 2, (z + next[0]) / 2),
+          new THREE.Vector3(side * 0.94, next[1], next[0])
+        );
+        coilGroup.add(new THREE.Mesh(new THREE.TubeGeometry(bend, 14, 0.011, 10), copper));
       });
     }
 
     function createBodyOutline() {
-      const points = roundedRectShape(AC_W - 0.03, AC_H - 0.03, 0.125).getPoints(72);
       const positions = [];
-      const zFront = FRONT_Z - 0.001;
-      const zBack = -FRONT_Z;
-
-      for (let i = 0; i < points.length; i++) {
-        const a = points[i];
-        const b = points[(i + 1) % points.length];
-        positions.push(a.x, a.y, zFront, b.x, b.y, zFront);
-        positions.push(a.x, a.y, zBack, b.x, b.y, zBack);
-      }
-
-      for (let i = 0; i < points.length; i += 6) {
-        const point = points[i];
-        positions.push(point.x, point.y, zFront, point.x, point.y, zBack);
-      }
-
+      const rows = range(0, bodyProfile.total, 80);
+      [-AC_W / 2, -AC_W / 2 + END_RX, AC_W / 2 - END_RX, AC_W / 2].forEach((x) => {
+        for (let i = 0; i < rows.length - 1; i++) {
+          positions.push(...skinPoint(x, rows[i], 0), ...skinPoint(x, rows[i + 1], 0));
+        }
+      });
+      const stations = widthStations();
+      [0, 0.44, bodyProfile.atHeight(-0.262), S_OUTLET_BOTTOM, bodyProfile.total].forEach((s) => {
+        for (let i = 0; i < stations.length - 1; i++) {
+          positions.push(...skinPoint(stations[i], s, 0), ...skinPoint(stations[i + 1], s, 0));
+        }
+      });
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      const outline = new THREE.LineSegments(
-        geometry,
-        new THREE.LineBasicMaterial({
-          color: 0x7de9ff,
-          transparent: true,
-          opacity: 0.58,
-          depthWrite: false,
-          depthTest: false,
-          toneMapped: false
-        })
-      );
-      outline.renderOrder = 6;
+      const outline = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
+        color: srgb(0x8cc6ee), transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false
+      }));
       outline.visible = false;
       return outline;
     }
 
-    function offsetPath(path, dx, dy) {
-      const points = path.getPoints(28);
-      const shifted = new THREE.Path();
-      points.forEach((point, index) => {
-        const x = point.x + dx;
-        const y = point.y + dy;
-        if (index === 0) shifted.moveTo(x, y);
-        else shifted.lineTo(x, y);
-      });
-      shifted.closePath();
-      return shifted;
+    // ------------------------------------------------------------------
+    // Hidden LED display: plain white seven-segment digits, as on the unit
+    // ------------------------------------------------------------------
+    const SEGMENTS = {
+      0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg",
+      H: "fegbc", C: "afed", F: "afge", n: "egc"
+    };
+
+    function displayText() {
+      const perms = getControlPermissions();
+      if (!perms.isPowerOn || state.light !== 1) return "";
+      if (state.filterAlert === 1) return "FC";
+      if (state.c1Mode === 1) return "C1";
+      if (perms.isHC) return "HC";
+      if (perms.isFanMode) return "Fn";
+      if (state.targetTemp == null) return "";
+      return String(Math.round(state.unitF === 1 ? state.targetTemp * 1.8 + 32 : state.targetTemp));
     }
 
-    // ------------------------------------------------------------------
-    // Display, airflow particles
-    // ------------------------------------------------------------------
     function updateDisplayTexture() {
       if (!displayCanvas || !displayTexture) return;
       const ctx = displayCanvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
 
-      const perms = getControlPermissions();
-      if (perms.isPowerOn && state.light === 1) {
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        if (state.filterAlert === 1) {
-          ctx.shadowColor = "#fb7185";
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = "#ffd8de";
-          ctx.font = "650 108px Outfit, sans-serif";
-          ctx.fillText("FC", 256, 96);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "rgba(255, 216, 222, 0.72)";
-          ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("FILTER", 256, 166);
-        } else if (state.c1Mode === 1) {
-          ctx.shadowColor = "rgba(245, 158, 11, 0.6)";
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = "#fef3c7";
-          ctx.font = "650 112px Outfit, sans-serif";
-          ctx.fillText("C1", 256, 96);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "rgba(254, 243, 199, 0.75)";
-          ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("FULL LOAD", 256, 166);
-        } else if (perms.isHC) {
-          // HC mode displays "HC" on the Blue Star IDU
-          ctx.shadowColor = "rgba(56, 189, 248, 0.7)";
-          ctx.shadowBlur = 24;
-          ctx.fillStyle = "#e0f7ff";
-          ctx.font = "650 120px Outfit, sans-serif";
-          ctx.fillText("HC", 256, 96);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "rgba(224, 247, 255, 0.85)";
-          ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("TURBO COOL", 256, 166);
-        } else if (perms.isFanMode) {
-          // Fan mode displays "Fn"
-          ctx.shadowColor = "rgba(255, 255, 255, 0.5)";
-          ctx.shadowBlur = 20;
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "650 120px Outfit, sans-serif";
-          ctx.fillText("Fn", 256, 96);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-          ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("FAN ONLY", 256, 166);
-        } else if (state.targetTemp != null) {
-          const temperature = `${Math.round(state.targetTemp)}°`;
-          ctx.font = "620 142px Outfit, sans-serif";
-          ctx.shadowColor = "rgba(5, 55, 75, 0.52)";
-          ctx.shadowBlur = 7;
-          ctx.fillStyle = "#8cecff";
-          ctx.fillText(temperature, 256, 101);
-          ctx.shadowColor = "rgba(56, 189, 248, 0.42)";
-          ctx.shadowBlur = 25;
-          ctx.fillStyle = "rgba(150, 240, 255, 0.5)";
-          ctx.fillText(temperature, 256, 101);
-        }
-        ctx.restore();
+      const text = displayText();
+      if (text) {
+        const w = 62;
+        const h = 62;
+        const gap = 34;
+        const lines = {
+          a: [0, 0, w, 0], b: [w, 0, w, h], c: [w, h, w, h * 2], d: [0, h * 2, w, h * 2],
+          e: [0, h, 0, h * 2], f: [0, 0, 0, h], g: [0, h, w, h]
+        };
+        const total = text.length * w + (text.length - 1) * gap;
+        ctx.setTransform(1, 0, -0.09, 1, (displayCanvas.width - total) / 2 + 11, displayCanvas.height / 2 - h);
+        const trace = () => {
+          ctx.beginPath();
+          text.split("").forEach((char, i) => {
+            const x = i * (w + gap);
+            (SEGMENTS[char] || "").split("").forEach((key) => {
+              const [x1, y1, x2, y2] = lines[key];
+              const inset = 12;
+              const dx = Math.sign(x2 - x1) * inset;
+              const dy = Math.sign(y2 - y1) * inset;
+              ctx.moveTo(x + x1 + dx, y1 + dy);
+              ctx.lineTo(x + x2 - dx, y2 - dy);
+            });
+          });
+          ctx.stroke();
+        };
+        // White digits vanish on the white panel, so light them solid blue with a faint glow
+        ctx.lineCap = "round";
+        ctx.lineWidth = 15;
+        ctx.strokeStyle = "#1f7fd1";
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = "rgba(70, 160, 235, 0.45)";
+        trace();
+        ctx.shadowBlur = 0;
+        trace();
       }
-
       displayTexture.needsUpdate = true;
     }
 
-    function buildParticles() {
-      const geometry = new THREE.BufferGeometry();
-      particlePositions = new Float32Array(particleCount * 3);
-      particleVelocities = new Float32Array(particleCount * 3);
-      particleLifespans = new Float32Array(particleCount);
-
-      for (let i = 0; i < particleCount; i++) {
-        resetParticle(i, true);
+    // ------------------------------------------------------------------
+    // Airflow: soft ribbons that leave the outlet along the flap
+    // ------------------------------------------------------------------
+    function buildAirflow() {
+      const ribbons = 54;
+      const steps = 28;
+      const along = [];
+      const across = [];
+      const origin = [];
+      const seed = [];
+      const indices = [];
+      for (let r = 0; r < ribbons; r++) {
+        const x0 = -0.9 + (1.8 * (r + 0.5)) / ribbons + (Math.random() - 0.5) * 0.03;
+        const random = Math.random();
+        const width = 0.012 + Math.random() * 0.05;
+        const base = along.length;
+        for (let i = 0; i <= steps; i++) {
+          [-1, 1].forEach((side) => {
+            along.push(i / steps);
+            across.push(side);
+            origin.push(x0, width);
+            seed.push(random);
+          });
+          if (i < steps) {
+            const a = base + i * 2;
+            indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+          }
+        }
       }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(along.length * 3), 3));
+      geometry.setAttribute("along", new THREE.Float32BufferAttribute(along, 1));
+      geometry.setAttribute("across", new THREE.Float32BufferAttribute(across, 1));
+      geometry.setAttribute("origin", new THREE.Float32BufferAttribute(origin, 2));
+      geometry.setAttribute("seed", new THREE.Float32BufferAttribute(seed, 1));
+      geometry.setIndex(indices);
 
-      geometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-
-      const particleTexture = radialTexture(64, [
-        [0, "rgba(255, 255, 255, 0.95)"],
-        [0.24, "rgba(125, 233, 255, 0.54)"],
-        [1, "rgba(56, 189, 248, 0)"]
-      ]);
-
-      airflowParticles = new THREE.Points(geometry, new THREE.PointsMaterial({
-        size: 0.033,
-        map: particleTexture,
+      airflowMesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
         transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
         depthWrite: false,
-        sizeAttenuation: true
+        side: THREE.DoubleSide,
+        uniforms: {
+          uFlow: { value: 0 }, uPitch: { value: 0.5 }, uYaw: { value: 0 }, uReach: { value: 1 },
+          uOpacity: { value: 0 }, uColor: { value: new THREE.Color(0x8cc8f0) }
+        },
+        vertexShader: `
+          attribute float along; attribute float across; attribute vec2 origin; attribute float seed;
+          uniform float uFlow, uPitch, uYaw, uReach;
+          varying float vAlong; varying float vAcross; varying float vSeed;
+          void main() {
+            vAlong = along; vAcross = across; vSeed = seed;
+            float d = along * uReach * (0.75 + 0.45 * seed);
+            float wave = sin(along * 5.0 + seed * 40.0 - uFlow * 2.2) * 0.022 * along;
+            float width = origin.y * (1.0 + along * 2.4);
+            vec3 p;
+            p.x = origin.x * (1.0 + 0.1 * d) + sin(uYaw) * d + across * width + wave;
+            p.y = -0.322 - sin(uPitch) * d - 0.16 * d * d + wave + (seed - 0.5) * 0.03;
+            p.z = 0.17 + cos(uPitch) * d;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: `
+          uniform float uFlow, uOpacity; uniform vec3 uColor;
+          varying float vAlong; varying float vAcross; varying float vSeed;
+          void main() {
+            float edge = 1.0 - vAcross * vAcross;
+            float fade = smoothstep(0.02, 0.3, vAlong) * pow(1.0 - vAlong, 1.4);
+            float pulse = 0.35 + 0.65 * smoothstep(0.1, 1.0, 0.5 + 0.5 * sin(vAlong * 9.0 - uFlow * 5.0 + vSeed * 31.0));
+            gl_FragColor = vec4(uColor, edge * edge * fade * pulse * uOpacity);
+          }`
       }));
-      scene.add(airflowParticles);
-    }
-
-    function resetParticle(index, immediateSpread) {
-      const offset = index * 3;
-      particlePositions[offset] = (Math.random() - 0.5) * (VENT_W - 0.14);
-      particlePositions[offset + 1] = VENT_Y + (Math.random() - 0.2) * 0.06;
-      particlePositions[offset + 2] = FRONT_Z + 0.05 + Math.random() * 0.04;
-
-      const speeds = [0, 0.15, 0.24, 0.36, 0.52, 0.8, 0.34];
-      const speed = speeds[state.fan] || 0.36;
-      const spread = 0.7 + Math.random() * 0.7;
-
-      particleVelocities[offset] = (Math.random() - 0.5) * speed * 0.36;
-      const pitch = Math.abs(louverPivot ? louverPivot.rotation.x : 0.9);
-      particleVelocities[offset + 1] = -speed * (0.35 + 0.9 * Math.sin(pitch)) * (0.8 + Math.random() * 0.4);
-      particleVelocities[offset + 2] = speed * (0.5 + 0.5 * Math.cos(pitch)) * spread;
-
-      particleLifespans[index] = immediateSpread ? Math.random() : 0;
+      airflowMesh.frustumCulled = false;
+      scene.add(airflowMesh);
     }
 
     // ------------------------------------------------------------------
@@ -3665,9 +3244,10 @@ html.modal-open body {
         cameraOrbit.lastX = event.clientX;
         cameraOrbit.lastY = event.clientY;
 
-        cameraOrbit.targetTheta -= dx * 0.0055;
-        cameraOrbit.targetPhi -= dy * 0.0048;
-        cameraOrbit.targetPhi = Math.max(0.65, Math.min(1.62, cameraOrbit.targetPhi));
+        // The wall is solid: keep the camera in the room
+        const limit = ORBIT_LIMITS.theta;
+        cameraOrbit.targetTheta = Math.max(-limit, Math.min(limit, cameraOrbit.targetTheta - dx * 0.0055));
+        cameraOrbit.targetPhi = Math.max(ORBIT_LIMITS.phiMin, Math.min(ORBIT_LIMITS.phiMax, cameraOrbit.targetPhi - dy * 0.0048));
       });
 
       const endDrag = (event) => {
@@ -3684,8 +3264,7 @@ html.modal-open body {
 
       element.addEventListener("wheel", (event) => {
         event.preventDefault();
-        cameraOrbit.targetRadius += event.deltaY * 0.0022;
-        cameraOrbit.targetRadius = Math.max(1.55, Math.min(6.2, cameraOrbit.targetRadius));
+        cameraOrbit.targetRadius = Math.max(1.7, Math.min(7.5, cameraOrbit.targetRadius + event.deltaY * 0.0022));
       }, { passive: false });
 
       element.addEventListener("dblclick", () => setCameraView("hero"));
@@ -3695,17 +3274,13 @@ html.modal-open body {
     }
 
     function checkRaycastHit(event) {
-      if (!renderer || !camera) return;
+      if (!renderer || !camera || state.isXray) return;
       const rect = renderer.domElement.getBoundingClientRect();
       mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
 
-      const targets = [];
-      if (louverMesh) targets.push(louverMesh);
-      if (displayMesh) targets.push(displayMesh);
-
-      const hits = raycaster.intersectObjects(targets, false);
+      const hits = raycaster.intersectObjects([louverMesh, displayMesh].filter(Boolean), false);
       if (!hits.length) return;
 
       if (hits[0].object === louverMesh) {
@@ -3722,22 +3297,25 @@ html.modal-open body {
       cameraOrbit.phi += (cameraOrbit.targetPhi - cameraOrbit.phi) * 0.1;
       cameraOrbit.radius += (cameraOrbit.targetRadius - cameraOrbit.radius) * 0.09;
 
-      const sinPhi = Math.sin(cameraOrbit.phi);
-      const cosPhi = Math.cos(cameraOrbit.phi);
-
-      camera.position.x = cameraOrbit.target.x + cameraOrbit.radius * sinPhi * Math.sin(cameraOrbit.theta);
-      camera.position.y = cameraOrbit.target.y + cameraOrbit.radius * cosPhi;
-      camera.position.z = cameraOrbit.target.z + cameraOrbit.radius * sinPhi * Math.cos(cameraOrbit.theta);
-      camera.lookAt(cameraOrbit.target);
+      const { target, radius, theta, phi } = cameraOrbit;
+      camera.position.set(
+        target.x + radius * Math.sin(phi) * Math.sin(theta),
+        target.y + radius * Math.cos(phi),
+        target.z + radius * Math.sin(phi) * Math.cos(theta)
+      );
+      camera.lookAt(target.x, target.y, target.z);
+      container.parentElement.classList.toggle("close-up", radius < heroRadius() * 0.85);
     }
 
     function heroRadius() {
       const aspect = Math.max(0.45, container.clientWidth / Math.max(1, container.clientHeight));
-      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
-      const widthDistance = (AC_W * 0.5) / (Math.tan(verticalFov / 2) * aspect * 0.8);
-      const heightDistance = (AC_H * 0.5) / (Math.tan(verticalFov / 2) * 0.7);
-      return Math.max(2.35, Math.min(5.4, Math.max(widthDistance, heightDistance)));
+      const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const widthDistance = (AC_W * 0.5) / (halfFov * aspect * 0.8);
+      const heightDistance = (AC_H * 0.5) / (halfFov * (window.innerWidth >= 1100 ? 0.33 : 0.42));
+      return Math.max(3.2, Math.min(7, Math.max(widthDistance, heightDistance)));
     }
+
+    const VIEW_ZOOM = { hero: 1, airflow: 1.12, xray: 0.95, display: 0.6 };
 
     function updateResponsiveCamera() {
       const width = container.clientWidth;
@@ -3745,16 +3323,15 @@ html.modal-open body {
       if (!width || !height || !camera) return;
 
       camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      // On wide screens the readout sits under the unit, so hang the unit higher
+      // On phones the status bar pushes the tabs down, so move the unit down with them
+      const nav = document.querySelector(".top-nav");
+      const navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      const statusBar = nav ? Math.max(0, nav.offsetHeight - navHeight) : 0;
+      const lift = window.innerWidth >= 1100 ? height * 0.15 : -statusBar / 2;
+      camera.setViewOffset(width, height, 0, lift, width, height);
       renderer.setSize(width, height, false);
-
-      const base = heroRadius();
-      const multipliers = { hero: 1, airflow: 0.88, xray: 0.8, display: 0.48 };
-      cameraOrbit.targetRadius = base * (multipliers[state.currentCameraView] || 1);
-    }
-
-    function onWindowResize() {
-      updateResponsiveCamera();
+      cameraOrbit.targetRadius = heroRadius() * (VIEW_ZOOM[state.currentCameraView] || 1);
     }
 
     // ------------------------------------------------------------------
@@ -3769,178 +3346,108 @@ html.modal-open body {
         button.classList.toggle("active", isActive);
         button.setAttribute("aria-pressed", isActive ? "true" : "false");
       });
+      if (!camera) return;
 
-      const base = camera ? heroRadius() : 3.6;
-
-      if (viewKey === "hero") {
-        setXrayMode(false);
-        tween.to(cameraOrbit.target, { x: 0, y: -0.02, z: 0, duration: 0.7 });
-        tween.to(cameraOrbit, {
-          targetTheta: 0.24,
-          targetPhi: 1.4,
-          targetRadius: base,
-          duration: 0.95
-        });
-      } else if (viewKey === "airflow") {
-        setXrayMode(false);
-        tween.to(cameraOrbit.target, { x: 0, y: -0.09, z: 0, duration: 0.7 });
-        tween.to(cameraOrbit, {
-          targetTheta: 0.68,
-          targetPhi: 1.47,
-          targetRadius: base * 0.88,
-          duration: 0.95
-        });
-      } else if (viewKey === "xray") {
-        setXrayMode(true);
-        tween.to(cameraOrbit.target, { x: 0, y: 0.01, z: 0, duration: 0.7 });
-        tween.to(cameraOrbit, {
-          targetTheta: 0.18,
-          targetPhi: 1.32,
-          targetRadius: base * 0.8,
-          duration: 0.95
-        });
-      } else if (viewKey === "display") {
-        setXrayMode(false);
-        tween.to(cameraOrbit.target, { x: 0.47, y: 0.035, z: 0, duration: 0.7 });
-        tween.to(cameraOrbit, {
-          targetTheta: 0.42,
-          targetPhi: 1.38,
-          targetRadius: Math.max(1.55, base * 0.48),
-          duration: 0.95
-        });
-      }
+      const views = {
+        hero: { target: [0, -0.02, 0], theta: HERO_VIEW.theta, phi: HERO_VIEW.phi },
+        airflow: { target: [-0.1, -0.12, 0.4], theta: -0.9, phi: 1.6 },
+        xray: { target: [0, 0, 0], theta: -0.32, phi: 1.42 },
+        display: { target: [DISPLAY_X - 0.1, 0.08, 0.2], theta: 0.22, phi: 1.52 }
+      };
+      const view = views[viewKey] || views.hero;
+      setXrayMode(viewKey === "xray");
+      tween.to(cameraOrbit.target, { x: view.target[0], y: view.target[1], z: view.target[2], duration: 0.7 });
+      tween.to(cameraOrbit, {
+        targetTheta: view.theta,
+        targetPhi: view.phi,
+        targetRadius: heroRadius() * VIEW_ZOOM[viewKey],
+        duration: 0.95
+      });
     }
 
     function setXrayMode(enable) {
+      if (!acGroup || state.isXray === enable) return;
       state.isXray = enable;
-      if (!acGroup || !casingMat || !facadeGroup || !coilGroup) return;
-
-      if (enable) {
-        casingMat.transparent = true;
-        casingMat.depthWrite = false;
-        casingMat.needsUpdate = true;
-        facadeGroup.visible = false;
-        casingMesh.visible = true;
-        if (chamberMesh) chamberMesh.visible = false;
-        if (xrayOutline) xrayOutline.visible = true;
-        ventVanes.forEach((vane) => { vane.visible = false; });
-        coilGroup.visible = true;
-        coilMat.opacity = 0.92;
-        tween.to(casingMat, { opacity: 0.12, duration: 0.45 });
-      } else {
-        facadeGroup.visible = true;
-        casingMesh.visible = true;
-        if (chamberMesh) chamberMesh.visible = true;
-        if (xrayOutline) xrayOutline.visible = false;
-        ventVanes.forEach((vane) => { vane.visible = true; });
-        coilGroup.visible = false;
-        coilMat.opacity = 0.72;
-        casingMat.transparent = true;
-        casingMat.depthWrite = false;
-        casingMat.needsUpdate = true;
-        tween.to(casingMat, {
-          opacity: 1,
-          duration: 0.45,
-          onComplete: () => {
-            casingMat.transparent = false;
-            casingMat.depthWrite = true;
-            casingMat.opacity = 1;
-            casingMat.needsUpdate = true;
-          }
-        });
-      }
+      facadeGroup.visible = !enable;
+      ductMesh.visible = !enable;
+      xrayOutline.visible = enable;
+      coilGroup.visible = enable;
+      ventVanes.forEach((vane) => { vane.visible = !enable; });
+      casingMat.transparent = true;
+      casingMat.depthWrite = !enable;
+      casingMat.needsUpdate = true;
+      tween.to(casingMat, {
+        opacity: enable ? 0.1 : 1,
+        duration: 0.45,
+        onComplete: () => {
+          // The view may have changed again while this fade was running
+          if (state.isXray) return;
+          casingMat.transparent = false;
+          casingMat.opacity = 1;
+          casingMat.needsUpdate = true;
+        }
+      });
     }
 
     // ------------------------------------------------------------------
     // Animation loop
     // ------------------------------------------------------------------
-    const airflowColor = new THREE.Color();
+    function airflowHex() {
+      const light = currentTheme() === "light";
+      if (state.mode === 3) return light ? 0x7d8b98 : 0xcfdae4;
+      if (state.mode === 2) return light ? 0x3f8f9c : 0x86d3dc;
+      if (state.eco === 1) return light ? 0x3d9468 : 0x86d9ab;
+      return light ? 0x2f7fc4 : 0x8cc8f0;
+    }
 
     function animate() {
       requestAnimationFrame(animate);
 
       const delta = clock ? Math.min(clock.getDelta(), 0.05) : 0.016;
-      const time = clock ? clock.getElapsedTime() : performance.now() * 0.001;
+      const time = clock ? clock.elapsedTime : performance.now() * 0.001;
+      const running = state.power === 1;
 
       // Louver: sweep with dwell at the ends, or settle to a fixed step with a damped spring
-      if (louverPivot) {
-        let targetAngle = LOUVER_CLOSED;
-        if (state.power === 1) {
-          if (state.vane === 0) {
-            const cycle = REDUCED_MOTION ? 0.5 : (time % LOUVER_CYCLE) / LOUVER_CYCLE;
-            const phase = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
-            const eased = phase * phase * phase * (phase * (phase * 6 - 15) + 10);
-            targetAngle = LOUVER_SWEEP_MIN + (LOUVER_SWEEP_MAX - LOUVER_SWEEP_MIN) * eased;
-          } else {
-            targetAngle = LOUVER_STEPS[state.vane] || LOUVER_STEPS[3];
-          }
+      let targetAngle = LOUVER_CLOSED;
+      if (running) {
+        if (state.vane === 0) {
+          const cycle = REDUCED_MOTION ? 0.25 : (time % LOUVER_CYCLE) / LOUVER_CYCLE;
+          targetAngle = LOUVER_SWEEP_MIN + (LOUVER_SWEEP_MAX - LOUVER_SWEEP_MIN) * smooth01(0.5 - 0.5 * Math.cos(cycle * Math.PI * 2));
+        } else {
+          targetAngle = LOUVER_STEPS[state.vane] || LOUVER_STEPS[3];
         }
-        springStep(louverSpring, targetAngle, delta);
-        louverPivot.rotation.x = louverSpring.x;
       }
+      springStep(louverSpring, targetAngle, delta);
+      louverPivot.rotation.x = Math.max(0, louverSpring.x);
 
-      // Blower drum
-      if (blowerDrum && state.power === 1) {
+      if (running) {
         const fanSpeeds = [0, 1.4, 2.5, 4.0, 6.0, 9.4, 3.8];
         blowerDrum.rotateY((fanSpeeds[state.fan] || 4.0) * delta);
       }
 
-      // 4-way vanes: an eased envelope gates a phase-offset wave, so toggling never pops
-      if (ventVanes.length) {
-        const swingOn = state.power === 1 && state.hSwing === 1 && !REDUCED_MOTION ? 1 : 0;
-        springStep(swingEnvelope, swingOn, delta);
-        const envelope = Math.min(1, Math.max(0, swingEnvelope.x));
-        ventVanes.forEach((vane, index) => {
-          vane.rotation.y = envelope * 0.42 * Math.sin(time * 1.6 - index * 0.46);
-        });
-      }
+      // 4-way vanes: linked blades, gated by an eased envelope so toggling never pops
+      const swingOn = running && state.hSwing === 1 && !REDUCED_MOTION ? 1 : 0;
+      springStep(swingEnvelope, swingOn, delta);
+      const yaw = Math.min(1, Math.max(0, swingEnvelope.x)) * 0.5 * Math.sin(time * 0.45); // about 14s per sweep
+      ventVanes.forEach((vane) => { vane.rotation.y = yaw; });
 
       // Airflow
-      if (airflowParticles && particlePositions) {
-        const positions = airflowParticles.geometry.attributes.position.array;
-        if (state.power === 1) {
-          airflowParticles.material.opacity = THREE.MathUtils.lerp(airflowParticles.material.opacity, 0.22, 0.06);
+      const flow = airflowMesh.material.uniforms;
+      const strengths = [0, 0.35, 0.5, 0.7, 0.9, 1.25, 0.7];
+      const strength = strengths[state.fan] || 0.7;
+      const visible = running && louverSpring.x > 0.3;
+      const peak = (currentTheme() === "light" ? 0.26 : 0.3) * (0.75 + strength * 0.35);
+      flow.uFlow.value += delta * (REDUCED_MOTION ? 0 : 0.35 + strength);
+      flow.uPitch.value = louverSpring.x - LOUVER_REST_SLOPE;
+      flow.uYaw.value = yaw;
+      flow.uReach.value = THREE.MathUtils.lerp(flow.uReach.value, 0.6 + strength * 0.65, 0.05);
+      flow.uOpacity.value = THREE.MathUtils.lerp(flow.uOpacity.value, visible ? peak : 0, 0.06);
+      flow.uColor.value.lerp(airflowTint.setHex(airflowHex()), 0.05);
 
-          if (state.mode === 2) airflowColor.setHex(0x7dd3fc);
-          else if (state.mode === 3) airflowColor.setHex(0xdbe7f3);
-          else if (state.eco === 1) airflowColor.setHex(0x34d399);
-          else if (state.targetTemp <= 19) airflowColor.setHex(0x7de9ff);
-          else if (state.targetTemp <= 24) airflowColor.setHex(0x38bdf8);
-          else airflowColor.setHex(0x5eead4);
-          if (currentTheme() === "light") airflowColor.multiplyScalar(0.6);
-          airflowParticles.material.color.lerp(airflowColor, 0.025);
-
-          const fanSpeeds = [0, 0.15, 0.24, 0.36, 0.52, 0.8, 0.34];
-          const fanSpeed = fanSpeeds[state.fan] || 0.36;
-
-          for (let i = 0; i < particleCount; i++) {
-            particleLifespans[i] += delta * (0.55 + fanSpeed * 0.55);
-            if (particleLifespans[i] > 1) resetParticle(i);
-
-            const offset = i * 3;
-            positions[offset] += particleVelocities[offset] * delta * 1.6;
-            positions[offset + 1] += particleVelocities[offset + 1] * delta;
-            positions[offset + 2] += particleVelocities[offset + 2] * delta;
-            positions[offset] += Math.sin(time * 2.6 + i * 0.9) * 0.0006;
-          }
-        } else {
-          airflowParticles.material.opacity = THREE.MathUtils.lerp(airflowParticles.material.opacity, 0, 0.1);
-        }
-
-        airflowParticles.geometry.attributes.position.needsUpdate = true;
-      }
-
-      // LED state
-      if (ledMaterial && ledGlow) {
-        const active = state.power === 1 && state.light === 1;
-        ledMaterial.color.setHex(active ? 0x8beeff : 0x22313e);
-        ledGlow.material.opacity = active ? 0.22 : 0.03;
-      }
-
-      // X-Ray coil pulse
-      if (coilGroup && coilGroup.visible && coilMat) {
-        const pulse = Math.max(1, state.compHz / 15);
-        coilMat.emissiveIntensity = 0.55 + Math.sin(time * pulse) * 0.25;
+      // X-Ray coil glow follows compressor speed
+      if (coilGroup.visible) {
+        const pulse = Math.max(1, (state.compHz || 0) / 15);
+        coilMat.emissiveIntensity = running ? 0.55 + Math.sin(time * pulse) * 0.2 : 0.12;
       }
 
       updateCameraFromOrbit();
@@ -3949,74 +3456,32 @@ html.modal-open body {
       if (!loaderDismissed) {
         loaderDismissed = true;
         const loader = document.getElementById("modelLoader");
-        if (loader) {
-          requestAnimationFrame(() => loader.classList.add("hidden"));
-        }
+        if (loader) requestAnimationFrame(() => loader.classList.add("hidden"));
       }
     }
+    const airflowTint = typeof THREE === "undefined" ? null : new THREE.Color();
 
     // =========================================================================
     // 3. SYNTHESIZED WEB AUDIO API
     // =========================================================================
     var audioCtx = null;
-    var fanHumGainNode = null;
-    var fanHumOscNode = null;
 
     function getAudioContext() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        initFanAudioHum();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
-    function initFanAudioHum() {
-      if (!audioCtx) return;
-      try {
-        fanHumGainNode = audioCtx.createGain();
-        fanHumGainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(300, audioCtx.currentTime);
-
-        fanHumOscNode = audioCtx.createOscillator();
-        fanHumOscNode.type = "triangle";
-        fanHumOscNode.frequency.setValueAtTime(55, audioCtx.currentTime);
-
-        fanHumOscNode.connect(filter);
-        filter.connect(fanHumGainNode);
-        fanHumGainNode.connect(audioCtx.destination);
-        fanHumOscNode.start();
-      } catch (e) {}
-    }
-
     function playAudio(type) {
+      if (type !== 'click' && type !== 'tick' && type !== 'beep') return;
+      triggerHaptic();
       if (!state.soundEnabled) return;
       const ctx = getAudioContext();
       if (!ctx) return;
 
-      if (type === 'beep') {
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc1.frequency.setValueAtTime(1760, ctx.currentTime);
-        osc2.frequency.setValueAtTime(2200, ctx.currentTime + 0.08);
-
-        gain.gain.setValueAtTime(0.1, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc1.start(ctx.currentTime);
-        osc1.stop(ctx.currentTime + 0.08);
-        osc2.start(ctx.currentTime + 0.08);
-        osc2.stop(ctx.currentTime + 0.18);
-      } else if (type === 'click') {
+      if (type === 'click') {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.setValueAtTime(800, ctx.currentTime);
@@ -4027,7 +3492,8 @@ html.modal-open body {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.04);
-      } else if (type === 'tick') {
+      } else {
+        // Single crisp tick / beep
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.setValueAtTime(1200, ctx.currentTime);
@@ -4037,41 +3503,7 @@ html.modal-open body {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.02);
-      } else if (type === 'chime') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.3);
-      } else if (type === 'reject') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(260, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(130, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
       }
-    }
-
-    function updateFanHumAudio() {
-      if (!fanHumGainNode || !audioCtx) return;
-      if (!state.soundEnabled || state.power === 0) {
-        fanHumGainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
-        return;
-      }
-      const fanGains = [0, 0.015, 0.025, 0.045, 0.075, 0.13, 0.05];
-      fanHumGainNode.gain.setTargetAtTime(fanGains[state.fan] || 0.04, audioCtx.currentTime, 0.3);
     }
 
     function toggleSound() {
@@ -4088,7 +3520,6 @@ html.modal-open body {
         btn.setAttribute("aria-pressed", "false");
         icon.innerHTML = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
       }
-      updateFanHumAudio();
     }
 
     // =========================================================================
@@ -4108,7 +3539,6 @@ html.modal-open body {
 
       renderUI();
       updateDisplayTexture();
-      updateFanHumAudio();
 
       clearTimeout(commandDebounceTimer);
       // Rapid stepped inputs (e.g. temp +/-) are debounced 350ms to prevent Adafruit IO rate-limit disconnects
@@ -4160,7 +3590,8 @@ html.modal-open body {
         return;
       }
       const current = state.targetTemp != null ? state.targetTemp : 24;
-      let newTemp = Math.round(current + delta);
+      const step = state.fw >= 2 ? 0.5 : 1; // Older bridge firmware only takes whole degrees
+      let newTemp = Math.round((current + delta * step) / step) * step;
       if (newTemp < 16) newTemp = 16;
       if (newTemp > 30) newTemp = 30;
       playAudio('click');
@@ -4287,6 +3718,12 @@ html.modal-open body {
         if (!perms.canToggleLight) return;
         playAudio('click');
         sendCommand({ light: state.light === 1 ? 0 : 1 });
+      } else if (featKey === 'mute' || featKey === 'unitF') {
+        if (!perms.isOnline) return;
+        playAudio('click');
+        const next = state[featKey] === 1 ? 0 : 1;
+        sendCommand({ [featKey]: next });
+        if (featKey === 'unitF') confirmAccepted(() => state.unitF === next, "the unit change");
       } else if (featKey === 'c1') {
         if (state.c1Mode === 1) {
           sendCommand({ c1Mode: 0, turbo: 0 });
@@ -4294,6 +3731,165 @@ html.modal-open body {
           if (!perms.isPowerOn) return;
           sendCommand({ power: 1, mode: 1, targetTemp: 17, fan: 4, turbo: 1, c1Mode: 1 });
         }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Timers, season, filter reminder, cooling check, running cost
+    // ------------------------------------------------------------------
+    const FILTER_HOURS = 300;
+    const formatTemp = (t) => (Number.isInteger(t) ? String(t) : t.toFixed(1));
+    const formatMinutes = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`);
+
+    // The bridge reports what the AC confirmed, so a refused setting reverts by itself. Say so.
+    function confirmAccepted(isApplied, what) {
+      if (!isUnlocked) return;
+      setTimeout(() => {
+        if (state.online && !isApplied()) showToast(`The AC did not accept ${what}`, "warn");
+      }, 8000);
+    }
+
+    function setTimer(minutes) {
+      if (!getControlPermissions().isOnline) return;
+      playAudio("click");
+      const key = state.power === 1 ? "timerOff" : "timerOn";
+      sendCommand({ [key]: minutes });
+      confirmAccepted(() => state[key] > 0, "the timer");
+    }
+
+    function cancelTimers() {
+      playAudio("click");
+      sendCommand({ timerOn: 0, timerOff: 0 });
+      confirmAccepted(() => !state.timerOn && !state.timerOff, "cancelling the timer");
+    }
+
+    function setSeason(season) {
+      const perms = getControlPermissions();
+      if (!perms.isPowerOn) return;
+      playAudio("click");
+      sendCommand({ season });
+      confirmAccepted(() => state.season === season, "that season mode");
+    }
+
+    function markFilterCleaned() {
+      if (!getControlPermissions().isOnline || !state.acHours) return;
+      if (!confirm("Start a new 300-hour filter countdown from now?")) return;
+      playAudio("click");
+      sendCommand({ filterReset: 1, filterBase: state.acHours });
+    }
+
+    let coolCheck = null; // { seq, timer } while waiting for a reading
+    let coolResult = "";
+
+    function runCoolingCheck() {
+      const perms = getControlPermissions();
+      if (coolCheck || !perms.isPowerOn || !isUnlocked) return;
+      playAudio("click");
+      coolCheck = {
+        seq: state.coilSeq,
+        timer: setTimeout(() => {
+          coolCheck = null;
+          coolResult = "No reading came back. Try again.";
+          renderUI();
+        }, 15000)
+      };
+      sendCommand({ coolCheck: 1 });
+    }
+
+    function finishCoolingCheck() {
+      if (!coolCheck || state.coilSeq === coolCheck.seq) return;
+      clearTimeout(coolCheck.timer);
+      coolCheck = null;
+      // Rule-of-thumb limits: a working coil usually sits well below room temperature
+      const gap = state.roomTemp - state.coilTemp;
+      const reading = `Coil ${state.coilTemp.toFixed(1)}°C, room ${state.roomTemp.toFixed(1)}°C. `;
+      if (!state.compHz) coolResult = reading + "Compressor is idle, so this can't be judged.";
+      else if (gap >= 12) coolResult = reading + "Cooling well.";
+      else if (gap >= 8 || state.compHz < 35) coolResult = reading + "Fair. Check again when it's working harder.";
+      else coolResult = reading + "Weak. Clean the filter; if it stays weak, get it serviced.";
+    }
+
+    function getRate() {
+      const rate = parseFloat(localStorage.getItem("bluestar_rate"));
+      return rate > 0 ? rate : null;
+    }
+
+    function saveRate(value) {
+      const rate = parseFloat(value);
+      if (rate > 0 && rate <= 100) localStorage.setItem("bluestar_rate", String(rate));
+      else localStorage.removeItem("bluestar_rate");
+      renderUI();
+    }
+
+    function setSwitch(id, on, disabled) {
+      const card = document.getElementById(id);
+      card.classList.toggle("on", on);
+      card.setAttribute("aria-checked", on ? "true" : "false");
+      card.disabled = disabled;
+      card.classList.toggle("restricted", disabled);
+    }
+
+    function renderExtras(perms) {
+      document.querySelectorAll("[data-fw2]").forEach((el) => { el.hidden = state.fw < 2; });
+      setSwitch("cardMute", perms.isOnline && state.mute === 1, !perms.isOnline);
+      setSwitch("cardUnitF", perms.isOnline && state.unitF === 1, !perms.isOnline);
+
+      const parts = [];
+      if (state.timerOff > 0) parts.push(`Turns off in ${formatMinutes(state.timerOff)}`);
+      if (state.timerOn > 0) parts.push(`Turns on in ${formatMinutes(state.timerOn)}`);
+      document.getElementById("timerTitle").textContent = perms.isOnline && !perms.isPowerOn ? "Turn on in" : "Turn off in";
+      document.getElementById("timerBadge").textContent = perms.isOnline ? (parts.join(" · ") || "No timer") : "—";
+      document.querySelectorAll(".timer-btn").forEach((el) => { el.disabled = !perms.isOnline; });
+      document.getElementById("timerCancelBtn").disabled = !perms.isOnline || !parts.length;
+
+      const seasons = ["Off", "Autumn", "Summer", "Monsoon"];
+      document.getElementById("seasonBadge").textContent = perms.isOnline ? (seasons[state.season] || "Not reported yet") : "—";
+      seasons.forEach((_, i) => {
+        const el = document.getElementById(`seasonBtn${i}`);
+        const active = perms.isPowerOn && state.season === i;
+        el.classList.toggle("active", active);
+        el.setAttribute("aria-pressed", active ? "true" : "false");
+        el.disabled = !perms.isPowerOn;
+      });
+
+      const known = state.filterBase >= 0 && state.acHours != null;
+      const left = known ? Math.round(FILTER_HOURS - (state.acHours - state.filterBase)) : null;
+      document.getElementById("filterNote").textContent = !perms.isOnline ? "—"
+        : state.filterAlert === 1 ? "The AC is asking for a clean"
+        : !known ? "Tap after your next clean to start the countdown"
+        : left > 0 ? `About ${left} running hours left` : "Clean it now";
+      document.getElementById("filterResetBtn").disabled = !perms.isOnline || !state.acHours;
+
+      const canCheck = perms.isPowerOn && !perms.isFanMode && state.unitF !== 1;
+      document.getElementById("coolNote").textContent = coolCheck ? "Reading…"
+        : perms.isPowerOn && state.unitF === 1 ? "Switch the AC back to °C to use this"
+        : !canCheck ? "Turn cooling on first"
+        : coolResult || "Best after 15 minutes of cooling. The AC will beep.";
+      document.getElementById("coolBtn").disabled = !canCheck || !!coolCheck;
+
+      const rate = getRate();
+      const rateInput = document.getElementById("rateInput");
+      if (document.activeElement !== rateInput) rateInput.value = rate || "";
+      const live = perms.isOnline && state.p110_online === 1 && rate;
+      const cost = (kwh) => (live && kwh != null ? `₹${(kwh * rate).toFixed(2)}` : "");
+      document.getElementById("costToday").textContent = cost(state.p110_todayKwh);
+      document.getElementById("costMonth").textContent = cost(state.p110_monthKwh);
+    }
+
+    // Temperature scale, 16 to 36 degrees: set point, room, and the gap between them
+    function renderScale(setTemp, roomTemp) {
+      const percent = (value) => Math.max(0, Math.min(100, ((value - 16) / 20) * 100));
+      const setMark = document.getElementById("scaleSet");
+      const roomMark = document.getElementById("scaleRoom");
+      const fill = document.getElementById("scaleFill");
+      setMark.hidden = setTemp == null;
+      roomMark.hidden = roomTemp == null;
+      fill.hidden = setTemp == null || roomTemp == null || roomTemp <= setTemp;
+      if (setTemp != null) setMark.style.left = `${percent(setTemp)}%`;
+      if (roomTemp != null) roomMark.style.left = `${percent(roomTemp)}%`;
+      if (!fill.hidden) {
+        fill.style.left = `${percent(setTemp)}%`;
+        fill.style.width = `${percent(roomTemp) - percent(setTemp)}%`;
       }
     }
 
@@ -4305,22 +3901,19 @@ html.modal-open body {
       const deltaBadge = document.getElementById("climateDeltaBadge");
       const targetTempNum = document.getElementById("targetTempNum");
       const ambientReadout = document.getElementById("ambientReadout");
-      const dialBar = document.getElementById("dialBar");
       const stepMinus = document.getElementById("stepMinus");
       const stepPlus = document.getElementById("stepPlus");
-
-      const circumference = 2 * Math.PI * 72;
 
       // 1. Power State & Hero Card
       if (perms.isPowerOn) {
         pBtn.classList.add("on");
         pBtn.setAttribute("aria-pressed", "true");
-        pTxt.textContent = "System on";
+        pTxt.textContent = "On";
         hero.style.opacity = "1";
       } else {
         pBtn.classList.remove("on");
         pBtn.setAttribute("aria-pressed", "false");
-        pTxt.textContent = "Standby";
+        pTxt.textContent = "Off";
         hero.style.opacity = "0.78";
       }
 
@@ -4343,42 +3936,41 @@ html.modal-open body {
       if (!perms.isOnline) {
         targetTempNum.textContent = "--";
         ambientReadout.textContent = "--";
-        deltaBadge.textContent = "AC Offline · Waiting for device";
-        dialBar.style.strokeDashoffset = String(circumference);
+        deltaBadge.textContent = "AC offline, waiting for device";
+        renderScale(null, perms.isOnline ? state.roomTemp : null);
       } else if (!perms.isPowerOn) {
         targetTempNum.textContent = "--";
         ambientReadout.textContent = state.roomTemp != null ? `${state.roomTemp.toFixed(1)}°C` : "--";
-        deltaBadge.textContent = "System standby";
-        dialBar.style.strokeDashoffset = String(circumference);
+        deltaBadge.textContent = "Standby";
+        renderScale(null, perms.isOnline ? state.roomTemp : null);
       } else if (perms.isHC) {
         targetTempNum.textContent = "16";
         ambientReadout.textContent = state.roomTemp != null ? `${state.roomTemp.toFixed(1)}°C` : "--";
-        deltaBadge.textContent = "HC · 110% Boost (Temp & Fan locked)";
-        const visibleArc = 24 + 1.0 * 315;
-        dialBar.style.strokeDashoffset = String(circumference - visibleArc);
+        deltaBadge.textContent = "Turbo cooling, temperature locked";
+        renderScale(16, state.roomTemp);
       } else if (perms.isFanMode) {
         targetTempNum.textContent = "Fn";
         ambientReadout.textContent = state.roomTemp != null ? `${state.roomTemp.toFixed(1)}°C` : "--";
-        deltaBadge.textContent = "Fan ventilation only · No temp control";
-        dialBar.style.strokeDashoffset = String(circumference);
+        deltaBadge.textContent = "Fan only, no cooling";
+        renderScale(null, perms.isOnline ? state.roomTemp : null);
       } else {
-        const t = state.targetTemp != null ? Math.round(state.targetTemp) : 24;
-        targetTempNum.textContent = t;
+        const t = state.targetTemp != null ? state.targetTemp : 24;
+        targetTempNum.textContent = formatTemp(t);
         ambientReadout.textContent = state.roomTemp != null ? `${state.roomTemp.toFixed(1)}°C` : "--";
 
-        const norm = Math.max(0, Math.min(1, (t - 16) / 14));
-        const visibleArc = 24 + norm * 315;
-        dialBar.style.strokeDashoffset = String(circumference - visibleArc);
+        renderScale(t, state.roomTemp);
 
         if (state.roomTemp != null) {
           const diff = Number((state.roomTemp - t).toFixed(1));
-          if (Math.abs(diff) <= 0.5) deltaBadge.textContent = "Comfort balanced";
-          else if (diff > 0) deltaBadge.textContent = `${diff.toFixed(1)}° to target`;
-          else deltaBadge.textContent = "Target reached";
+          if (Math.abs(diff) <= 0.5) deltaBadge.textContent = "At set temperature";
+          else if (diff > 0) deltaBadge.textContent = `${diff.toFixed(1)}° to go`;
+          else deltaBadge.textContent = "Cooler than set";
         } else {
           deltaBadge.textContent = "Cooling to target";
         }
       }
+
+      document.getElementById("tempDegree").hidden = !/^\d/.test(targetTempNum.textContent);
 
       // 4. Operating Modes
       const modeNames = ["", "Cooling", "Dry", "Fan only", "Auto"];
@@ -4410,7 +4002,7 @@ html.modal-open body {
         } else if (perms.isAutoMode) {
           fanLabel = "AI Auto";
         } else {
-          fanLabel = state.fan === 6 ? "Auto" : `${fanNames[state.fan] || "High"} / Stage ${state.fan}`;
+          fanLabel = state.fan === 6 ? "Auto" : (fanNames[state.fan] || "High");
         }
       }
       document.getElementById("fanBadge").textContent = fanLabel;
@@ -4429,7 +4021,7 @@ html.modal-open body {
       }
 
       // 6. Louver Direction
-      const vaneNames = { 0: "Auto swing", 1: "Top / 1", 3: "Middle / 3", 5: "Low / 5" };
+      const vaneNames = { 0: "Swinging", 1: "Aimed high", 3: "Aimed midway", 5: "Aimed low" };
       document.getElementById("vaneBadge").textContent = perms.isOnline
         ? (perms.isPowerOn ? (vaneNames[state.vane] || "Custom vane") : "Closed")
         : "—";
@@ -4454,7 +4046,7 @@ html.modal-open body {
       }
 
       // 7. 5-in-1 Convertible Tonnage
-      const convNames = ["", "100% / Full ton", "80% / Capacity", "60% / Eco", "40% / Max eco"];
+      const convNames = ["", "Full 1.5 ton", "1.2 ton", "0.9 ton", "0.6 ton"];
       let convLabel = "—";
       if (perms.isOnline) {
         if (!perms.isPowerOn) convLabel = "Standby";
@@ -4537,11 +4129,11 @@ html.modal-open body {
         if (!perms.isPowerOn) {
           compHzVal.textContent = "Standby";
         } else if (perms.isFanMode) {
-          compHzVal.textContent = "0 Hz · Fan Mode";
+          compHzVal.textContent = "Off";
         } else if (state.compHz != null && state.compHz > 0) {
           compHzVal.textContent = `${state.compHz} Hz`;
         } else {
-          compHzVal.textContent = "0 Hz · Idle";
+          compHzVal.textContent = "Idle";
         }
 
         coilTempVal.textContent = state.coilTemp != null ? `${state.coilTemp.toFixed(1)}°C` : "—";
@@ -4578,10 +4170,10 @@ html.modal-open body {
           plugStatusBadge.textContent = "Offline";
           plugStatusBadge.style.color = "var(--text-3)";
         } else if (state.p110_online === 1) {
-          plugStatusBadge.textContent = "Plug Live";
+          plugStatusBadge.textContent = "Tapo P110 online";
           plugStatusBadge.style.color = "var(--live)";
         } else {
-          plugStatusBadge.textContent = "Plug Unreachable";
+          plugStatusBadge.textContent = "Tapo P110 unreachable";
           plugStatusBadge.style.color = "var(--text-3)";
         }
       }
@@ -4620,6 +4212,7 @@ html.modal-open body {
         plugRelayBtn.setAttribute("aria-checked", isRelayOn ? "true" : "false");
       }
 
+      renderExtras(perms);
       renderMobileDock();
     }
 
@@ -4646,7 +4239,7 @@ html.modal-open body {
         dockTemp.textContent = "Fn";
         dockMode.textContent = "Fan Only";
       } else {
-        dockTemp.textContent = `${Math.round(state.targetTemp || 24)}°C`;
+        dockTemp.textContent = `${formatTemp(state.targetTemp || 24)}°C`;
         dockMode.textContent = modeNames[state.mode] || "Cooling";
       }
 
@@ -4720,31 +4313,46 @@ html.modal-open body {
       if (data.p110_monthKwh !== undefined) state.p110_monthKwh = parseFloat(data.p110_monthKwh);
       if (data.p110_relay !== undefined) state.p110_relay = Number(data.p110_relay);
       if (data.p110_online !== undefined) state.p110_online = Number(data.p110_online);
+      if (data.mute !== undefined) state.mute = Number(data.mute);
+      ["fw", "timerOn", "timerOff", "season", "unitF", "coilSeq", "filterBase"].forEach((key) => {
+        if (data[key] !== undefined) state[key] = Number(data[key]);
+      });
+      finishCoolingCheck();
       if (data.p110_runtime !== undefined) state.p110_runtime = Number(data.p110_runtime);
 
       renderUI();
       updateDisplayTexture();
-      updateFanHumAudio();
       setSyncLabel("Synced just now");
     }
 
+    let isReconnecting = false;
+    let watchdogTimer = null;
+    const TELEMETRY_TIMEOUT_MS = 90000;
+
+    // Phones suspend the socket while the app is in the background, so resync on return
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || !lastTelemetryTime) return;
+      if (Date.now() - lastTelemetryTime > 30000) reconnectDevice(false);
+    });
+
     async function fetchLastAcStatus() {
-      if (!mqttConfig.username || !mqttConfig.password) return;
+      if (!mqttConfig.username || !mqttConfig.password) return false;
       try {
         const url = `https://io.adafruit.com/api/v2/${mqttConfig.username}/feeds/bluestar-ac-status/data/last`;
         const resp = await fetch(url, {
           headers: { 'X-AIO-Key': mqttConfig.password },
           cache: 'no-store'
         });
-        if (!resp.ok) return;
+        if (!resp.ok) return false;
         const item = await resp.json();
         if (item && item.value) {
           const data = JSON.parse(item.value);
           const recordTime = new Date(item.created_at || item.updated_at).getTime();
           const ageSeconds = (Date.now() - recordTime) / 1000;
-          if (ageSeconds < 60 && data.online !== false) {
-            lastTelemetryTime = recordTime;
+          if (ageSeconds < 90 && data.online !== false) {
+            lastTelemetryTime = Date.now(); // Give fresh timeout window to prevent false watchdog trip
             applyAcPacket(data);
+            return true;
           } else {
             state.online = false;
             hasLiveData = false;
@@ -4752,10 +4360,75 @@ html.modal-open body {
             setSyncLabel("Offline (Mains Cut)");
             renderUI();
             updateDisplayTexture();
+            return false;
           }
         }
       } catch (err) {
         console.warn("Bootstrap status fetch failed:", err);
+        return false;
+      }
+      return false;
+    }
+
+    async function reconnectDevice(showFeedback = true) {
+      if (isReconnecting) return;
+      isReconnecting = true;
+
+      const btn = document.getElementById("reconnectBtn");
+      if (btn) btn.classList.add("spinning");
+
+      if (showFeedback) {
+        showToast("Reconnecting to AC device...");
+        if (typeof playAudio === 'function') playAudio('click');
+      }
+
+      updateConnectionStatus("connecting", "Syncing");
+      setSyncLabel("Syncing with bridge...");
+
+      // 1. Tear down existing MQTT WebSocket cleanly
+      if (mqttClient) {
+        try {
+          mqttClient.removeAllListeners();
+          mqttClient.end(true);
+        } catch (e) {
+          console.warn("MQTT teardown error:", e);
+        }
+        mqttClient = null;
+      }
+
+      // 2. Fetch fresh state immediately from Adafruit IO REST API
+      let synced = false;
+      try {
+        synced = await fetchLastAcStatus();
+      } catch (err) {
+        console.warn("REST sync failed:", err);
+      }
+
+      // 3. Connect live WebSocket MQTT
+      initMqtt();
+
+      // 4. Update UI feedback
+      setTimeout(() => {
+        if (btn) btn.classList.remove("spinning");
+        isReconnecting = false;
+        if (state.online) {
+          if (showFeedback) showToast("Connected to Blue Star AC (Live)");
+          if (typeof playAudio === 'function') playAudio('click');
+        } else {
+          if (showFeedback) {
+            showToast(synced ? "Connected to bridge, waiting for AC signal" : "AC device is offline / unreachable");
+          }
+        }
+      }, 1100);
+    }
+
+    function handlePillClick() {
+      const statusTxt = document.getElementById("connStatusText");
+      const isDisconnected = !state.online || (statusTxt && (statusTxt.textContent.includes("Off") || statusTxt.textContent.includes("Retrying") || statusTxt.textContent.includes("Failed")));
+      if (isDisconnected) {
+        reconnectDevice(true);
+      } else {
+        openConfigModal();
       }
     }
 
@@ -4787,8 +4460,13 @@ html.modal-open body {
         });
 
         mqttClient.on('connect', () => {
-          updateConnectionStatus("connecting", "Syncing");
-          setSyncLabel("Waiting for AC...");
+          if (state.online && Date.now() - lastTelemetryTime < TELEMETRY_TIMEOUT_MS) {
+            updateConnectionStatus("connected", "Live");
+            setSyncLabel("Synced");
+          } else {
+            updateConnectionStatus("connecting", "Syncing");
+            setSyncLabel("Waiting for AC...");
+          }
           const statusTopic = `${mqttConfig.username}/feeds/bluestar-ac-status`;
           mqttClient.subscribe(statusTopic);
         });
@@ -4807,18 +4485,18 @@ html.modal-open body {
           setSyncLabel("Reconnecting");
         });
         mqttClient.on('close', () => {
-          updateConnectionStatus("offline", "Offline");
-          setSyncLabel("Waiting for bridge");
-          state.online = false;
-          renderUI();
-          updateDisplayTexture();
+          // A dropped socket retries by itself; the watchdog below decides when the AC is really gone
+          updateConnectionStatus("connecting", "Reconnecting");
+          setSyncLabel("Reconnecting");
         });
 
-        // Watchdog: detect real power cut (no telemetry for > 40s) without false trips during temp stepping
-        setInterval(() => {
-          if (state.online && lastTelemetryTime && (Date.now() - lastTelemetryTime > 40000)) {
+        // Watchdog: a power cut is announced by the bridge's last-will message, so this only
+        // catches long silences. Adafruit IO can pause a busy account for up to about 60s.
+        if (watchdogTimer) clearInterval(watchdogTimer);
+        watchdogTimer = setInterval(() => {
+          if (state.online && lastTelemetryTime && (Date.now() - lastTelemetryTime > TELEMETRY_TIMEOUT_MS)) {
             state.online = false;
-            updateConnectionStatus("offline", "AC Mains Off");
+            updateConnectionStatus("offline", "No signal");
             setSyncLabel("Offline (no power/signal)");
             renderUI();
             updateDisplayTexture();
@@ -4891,24 +4569,16 @@ html.modal-open body {
     }
 
     function applyStageTheme(theme) {
-      if (typeof THREE === "undefined") return;
+      if (!renderer || !scene || !casingMat) return;
       const light = theme === "light";
-      if (renderer) renderer.toneMappingExposure = light ? 1.0 : 0.9;
-      if (scene && scene.fog) scene.fog.color.set(light ? 0xf3f5f8 : 0x0a0c10);
-      if (stageFloor) stageFloor.material.color.set(light ? 0xdfe6ee : 0x0c1119);
-      if (scene) {
-        scene.traverse((object) => {
-          if (object.isMesh && object.geometry && object.geometry.type === "RingGeometry") {
-            const inner = object.geometry.parameters.innerRadius < 2;
-            object.material.color.set(light ? 0x0b6fc2 : 0x2e8db4);
-            object.material.opacity = inner ? (light ? 0.14 : 0.2) : (light ? 0.05 : 0.085);
-          }
-        });
-      }
-      if (airflowParticles) {
-        airflowParticles.material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-        airflowParticles.material.needsUpdate = true;
-      }
+      renderer.toneMappingExposure = light ? 1.1 : 0.68;
+      stageLights.sky.intensity = light ? 0.35 : 0.16;
+      stageLights.key.intensity = light ? 0.95 : 0.9;
+      stageLights.fill.intensity = light ? 0.2 : 0.12;
+      wallShadow.material.opacity = light ? 0.12 : 0.34;
+      wallOcclusion.material.opacity = light ? 0.3 : 0.6;
+      printMaterials.forEach((material) => material.color.setScalar(light ? 1 : 0.62));
+      updateDisplayTexture();
     }
 
     function setTheme(theme, persist) {
