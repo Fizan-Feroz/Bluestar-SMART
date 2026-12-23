@@ -10,3 +10,11 @@
 
 // Device Access PIN (e.g. 1234)
 #define DEVICE_PIN   "1234"
+
+// TP-Link Tapo P110 smart plug (optional, set to 1 to enable)
+#define TAPO_P110_ENABLED     0
+#define TAPO_IP               "192.168.1.100"
+#define TAPO_MAC              "AA:BB:CC:DD:EE:FF" // In the Tapo app under Device Info; finds the plug after its IP changes
+#define TAPO_USER             "YOUR_TAPO_EMAIL"
+#define TAPO_PASS             "YOUR_TAPO_PASSWORD"
+#define TAPO_POLL_INTERVAL_MS 3000

@@ -2,6 +2,11 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClient.h>
+#include <lwip/netif.h>
+#include <lwip/pbuf.h>
+#include <lwip/etharp.h>
+#include <lwip/tcpip.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <vector>
@@ -17,6 +22,101 @@
  * Tapo P110 KLAP (Key Exchange and Local Authentication Protocol) Client for ESP32
  * Implements hardware-accelerated AES-128-CBC and SHA-256 for local energy monitoring.
  */
+
+// Finds a device's current IP from its fixed MAC address.
+// The P110 sleeps through Wi-Fi broadcasts, so ordinary ARP lookups for it mostly fail. This sends
+// each "who has this IP?" question straight to the plug's MAC instead. Only the plug can answer,
+// and its answer also fills the ARP table that normal connections rely on.
+class MacLocator {
+public:
+  static bool parse(const char* text, uint8_t* mac) {
+    unsigned v[6];
+    if (sscanf(text, "%x%*[:-]%x%*[:-]%x%*[:-]%x%*[:-]%x%*[:-]%x", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) != 6) return false;
+    for (int i = 0; i < 6; i++) mac[i] = (uint8_t)v[i];
+    return true;
+  }
+
+  // current: the address that just failed. Any other address wins over it, because the ARP
+  // table can remember an old one for minutes.
+  static bool find(const uint8_t* mac, IPAddress current, IPAddress& found) {
+    static Job job; // Static: the network task may still use it if a wait times out
+    static SemaphoreHandle_t done = xSemaphoreCreateBinary();
+    if (!done) return false;
+    memcpy(job.mac, mac, 6);
+    job.done = done;
+    job.avoid = (uint32_t)current;
+    bool currentSeen = false;
+    IPAddress self = WiFi.localIP();
+
+    for (int round = 0; round < 3; round++) {
+      for (int host = 1; host <= 255; host++) {
+        // 255 is not asked; it only checks for late answers
+        if (host == 255) delay(400);
+        job.ask = (host != 255 && host != self[3]);
+        job.target = (uint32_t)IPAddress(self[0], self[1], self[2], host);
+        job.result = 0;
+        xSemaphoreTake(done, 0);
+        if (tcpip_callback(run, &job) != ERR_OK) { delay(20); continue; }
+        if (xSemaphoreTake(done, pdMS_TO_TICKS(1000)) != pdTRUE) return false;
+        if (job.result && job.result != job.avoid) {
+          found = IPAddress(job.result);
+          return true;
+        }
+        if (job.result) currentSeen = true;
+        delay(4);
+      }
+      if (currentSeen) { // A full sweep found nothing newer, so the address is still right
+        found = current;
+        return true;
+      }
+    }
+    return false;
+  }
+
+private:
+  struct Job {
+    uint8_t mac[6];
+    bool ask;
+    uint32_t target;
+    uint32_t avoid;
+    volatile uint32_t result;
+    SemaphoreHandle_t done;
+  };
+
+  // Runs inside the lwIP task, which owns the ARP table
+  static void run(void* arg) {
+    Job* job = static_cast<Job*>(arg);
+    struct netif* nif = netif_default;
+
+    for (size_t i = 0; i < ARP_TABLE_SIZE; i++) {
+      ip4_addr_t* ip;
+      struct netif* entryIf;
+      struct eth_addr* eth;
+      if (etharp_get_entry(i, &ip, &entryIf, &eth) && memcmp(eth->addr, job->mac, 6) == 0) {
+        if (!job->result || job->result == job->avoid) job->result = ip->addr;
+      }
+    }
+
+    if (job->ask && nif && netif_is_up(nif)) {
+      struct pbuf* p = pbuf_alloc(PBUF_RAW_TX, 42, PBUF_RAM);
+      if (p) {
+        uint8_t* f = static_cast<uint8_t*>(p->payload);
+        const uint8_t head[] = { 0x08, 0x06, 0, 1, 0x08, 0x00, 6, 4, 0, 1 }; // ARP request, IPv4 over Ethernet
+        uint32_t self = netif_ip4_addr(nif)->addr;
+        memcpy(f, job->mac, 6);
+        memcpy(f + 6, nif->hwaddr, 6);
+        memcpy(f + 12, head, sizeof(head));
+        memcpy(f + 22, nif->hwaddr, 6);
+        memcpy(f + 28, &self, 4);
+        memset(f + 32, 0, 6);
+        memcpy(f + 38, &job->target, 4);
+        nif->linkoutput(nif, p);
+        pbuf_free(p);
+      }
+    }
+    xSemaphoreGive(job->done);
+  }
+};
 
 struct TapoEnergyData {
   float powerWatts       = 0.0f; // Current active power in Watts
@@ -187,6 +287,7 @@ public:
     this->url       = baseUrl + "/app";
     this->username  = user;
     this->password  = pass;
+    this->cookie    = ""; // Never reuse a session from an earlier address
 
     if (cipher) {
       delete cipher;
@@ -254,6 +355,11 @@ public:
   }
 
   bool isReady() const { return cipher != nullptr; }
+
+  // Result of the last login attempt, for the telnet console
+  int  loginStep = 0;       // 1 = handshake1, 2 = handshake2, 3 = done
+  int  loginCode = 0;       // HTTP code, negative when the connection failed
+  bool loginRejected = false; // The device does not know this Tapo account
 
   ~TapoProtocol() {
     if (cipher) {
@@ -333,10 +439,13 @@ private:
   std::vector<uint8_t> handshake1(const std::vector<uint8_t>& localSeed,
                                   const std::vector<uint8_t>& authHash) {
     String respStr;
+    loginStep = 1;
+    loginRejected = false;
     int code = post("/handshake1", localSeed, [&respStr](HTTPClient& http) {
       respStr = http.getString();
     }, true);
 
+    loginCode = code;
     Serial.printf("[TAPO DEBUG] Handshake1 HTTP code: %d, bodyLen: %d\n", code, (int)respStr.length());
 
     if (code != 200 || respStr.length() < 48) {
@@ -348,6 +457,7 @@ private:
     std::vector<uint8_t> serverHash(respStr.begin() + 16, respStr.end());
     std::vector<uint8_t> localHash = TapoCipher::sha256(TapoCipher::concat(localSeed, remoteSeed, authHash));
     if (localHash != serverHash) {
+      loginRejected = true;
       Serial.println("[TAPO DEBUG] Hash mismatch! Check username/password or KLAP version.");
       return {};
     }
@@ -363,6 +473,8 @@ private:
     int code = post("/handshake2", payload, [&respStr](HTTPClient& http) {
       respStr = http.getString();
     });
+    loginStep = (code == 200) ? 3 : 2;
+    loginCode = code;
     Serial.printf("[TAPO DEBUG] Handshake2 HTTP code: %d\n", code);
     return (code == 200);
   }
@@ -381,6 +493,59 @@ public:
   }
 
   bool isConnected() const { return connected; }
+  const String& address() const { return ip; }
+
+  // Search and login details for the telnet console
+  volatile int scanHost = 0;   // Address being tried, 0 = not searching
+  volatile int lastOpenHost = 0; // Last address that had a web server
+  int loginStep() const { return protocol.loginStep; }
+  int loginCode() const { return protocol.loginCode; }
+  bool loginRejected() const { return protocol.loginRejected; }
+
+  // Find the plug by its MAC address, whatever IP the router gave it
+  bool locate(const uint8_t* mac) {
+    IPAddress found, current;
+    current.fromString(ip);
+    if (!MacLocator::find(mac, current, found)) return false;
+    lastOpenHost = found[3];
+    ip = found.toString();
+    connected = false;
+    return true;
+  }
+
+  // Fallback when no MAC is configured. The P110 ignores broadcasts, so try each address,
+  // nearest to the last known one first. begin() only succeeds when the device proves it knows
+  // this Tapo account (handshake1 hash), so other web servers on the network are rejected.
+  bool discover() {
+    const String previous = ip;
+    const IPAddress self = WiFi.localIP();
+    IPAddress last;
+    int start = (last.fromString(ip) && last[2] == self[2]) ? last[3] : self[3];
+
+    for (int step = 0; step < 508; step++) {
+      int host = start + ((step & 1) ? (step + 1) / 2 : -(step / 2));
+      if (host < 1 || host > 254 || host == self[3]) continue;
+      if (WiFi.status() != WL_CONNECTED) break;
+
+      IPAddress candidate(self[0], self[1], self[2], host);
+      scanHost = host;
+      WiFiClient probe;
+      bool open = probe.connect(candidate, 80, 700);
+      probe.stop();
+      if (open) {
+        lastOpenHost = host;
+        if (begin(candidate.toString(), user, pass)) {
+          scanHost = 0;
+          return true;
+        }
+      }
+      delay(5);
+    }
+    scanHost = 0;
+    ip = previous;
+    connected = false;
+    return false;
+  }
 
   // Query real-time electrical energy usage from Tapo P110
   bool updateEnergy(TapoEnergyData& out) {

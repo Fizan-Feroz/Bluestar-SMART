@@ -19,6 +19,7 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <ArduinoOTA.h>
+#include <Preferences.h>
 #include <vector>
 #include <deque>
 
@@ -102,6 +103,45 @@ float compRunHours = 0.0;
 long compressorHz = 0;
 float coilTemp = 0.0;
 
+// Timers, season mode, °F and filter reminder. Timer, season and unit values are taken only
+// from what the AC reports back, so the dashboard never shows a setting the AC ignored.
+int  timerFlags = 0;            // Key 08: bit 0 = on-timer, bit 1 = off-timer
+int  timerOnMin = 0;            // Key 09, minutes from timerOnAt
+int  timerOffMin = 0;           // Key 10, minutes from timerOffAt
+uint32_t timerOnAt = 0;
+uint32_t timerOffAt = 0;
+int  seasonMode = -1;           // Key 13: 0 off, 1 autumn, 2 summer, 3 monsoon, -1 not reported yet
+bool unitFahrenheit = false;    // Key 12
+uint8_t coilSeq = 0;            // Goes up with every coil reading
+float filterCleanedAt = -1.0f;  // AC on-hours at the last filter clean, kept in flash
+Preferences prefs;
+uint32_t echoHoldStart = 0;
+bool echoHold = false;          // Wait for the AC's answer before publishing
+static const uint32_t ECHO_HOLD_MS = 2500;
+static const int TIMER_MAX_MIN = 1440;
+
+int timerRemaining(int flag, int minutes, uint32_t since) {
+  if (!(timerFlags & flag)) return 0;
+  int left = minutes - (int)((millis() - since) / 60000UL);
+  return left > 0 ? left : 0;
+}
+
+// In °F mode the AC sends temperatures as °F x 10. Setpoints (16-30 °C, 61-86 °F) never overlap.
+float acTempToC(float t, bool isSetpoint) {
+  bool f = t > 50.0f;
+  if (isSetpoint) unitFahrenheit = f;
+  if (!f) return t;
+  float c = (t - 32.0f) * 5.0f / 9.0f;
+  return isSetpoint ? roundf(c * 2.0f) / 2.0f : c;
+}
+
+String setpointValue(float c) {
+  int val = unitFahrenheit ? (int)roundf(c * 9.0f / 5.0f + 32.0f) * 10 : (int)(c * 10 + 0.5f);
+  char buf[4];
+  snprintf(buf, sizeof(buf), "%03X", val);
+  return String(buf);
+}
+
 uint32_t lastTxTime = 0;
 uint32_t lastRxByteTime = 0;
 uint32_t lastValidFrameTime = 0;
@@ -110,6 +150,26 @@ uint32_t lastHeartbeatTime = 0;
 uint32_t lastMqttReconnectTime = 0;
 bool pendingMqttPublish = false;
 static const uint32_t MQTT_PUBLISH_INTERVAL_MS = 1000;
+static const uint32_t MQTT_IDLE_PUBLISH_MS     = 10000;
+
+// Adafruit IO allows 30 messages/min in total and pauses the account above that.
+// Bursts of 5, then one per 4s, leaves room for dashboard commands.
+static const uint32_t MQTT_TOKEN_REFILL_MS = 4000;
+static const int      MQTT_TOKEN_MAX       = 5;
+int      mqttTokens = MQTT_TOKEN_MAX;
+uint32_t mqttTokenTime = 0;
+
+bool takeMqttToken() {
+  uint32_t now = millis();
+  uint32_t earned = (now - mqttTokenTime) / MQTT_TOKEN_REFILL_MS;
+  if (earned > 0) {
+    mqttTokens = (int)min((uint32_t)MQTT_TOKEN_MAX, (uint32_t)mqttTokens + earned);
+    mqttTokenTime += earned * MQTT_TOKEN_REFILL_MS;
+  }
+  if (mqttTokens <= 0) return false;
+  mqttTokens--;
+  return true;
+}
 
 std::vector<uint8_t> rxBuffer;
 std::deque<std::vector<uint8_t>> txQueue;
@@ -153,11 +213,20 @@ static volatile bool tapoPlugCycleRequested = false;
 void tapoPollerTask(void *pvParameters) {
   dbgPrintln("[TAPO TASK] Started on FreeRTOS Core 0");
   vTaskDelay(pdMS_TO_TICKS(4000)); // Grace period for Wi-Fi and MQTT connection
+  uint8_t plugMac[6];
+  bool haveMac = false;
 
   if (String(TAPO_USER) != "YOUR_TAPO_EMAIL" && String(TAPO_USER).length() > 0) {
-    dbgPrintf("[TAPO TASK] Connecting to P110 at %s...\n", TAPO_IP);
-    tapoPlug.begin(TAPO_IP, TAPO_USER, TAPO_PASS);
+    String plugIp = prefs.getString("tapoIp", TAPO_IP); // Last address the plug was found at
+    dbgPrintf("[TAPO TASK] Connecting to P110 at %s...\n", plugIp.c_str());
+    #ifdef TAPO_MAC
+    haveMac = MacLocator::parse(TAPO_MAC, plugMac);
+    if (haveMac && tapoPlug.locate(plugMac)) plugIp = tapoPlug.address();
+    #endif
+    tapoPlug.begin(plugIp, TAPO_USER, TAPO_PASS);
   }
+
+  uint8_t failedPolls = 0;
 
   while (true) {
     // Check for any relay command flags
@@ -200,7 +269,19 @@ void tapoPollerTask(void *pvParameters) {
           tapoData = temp;
           xSemaphoreGive(tapoMutex);
         }
+        failedPolls = 0;
       } else {
+        // After 2 misses, check whether the plug has moved to a new IP. By MAC this takes
+        // seconds, so repeat every other miss; the slow address scan runs every 10th.
+        if (++failedPolls == 2 || failedPolls >= (haveMac ? 4 : 12)) {
+          failedPolls = 2;
+          if (haveMac ? tapoPlug.locate(plugMac) : tapoPlug.discover()) {
+            if (prefs.getString("tapoIp", "") != tapoPlug.address()) prefs.putString("tapoIp", tapoPlug.address());
+            dbgPrintf("[TAPO TASK] P110 found at %s\n", tapoPlug.address().c_str());
+          } else {
+            dbgPrintln("[TAPO TASK] P110 did not answer on this network");
+          }
+        }
         if (xSemaphoreTake(tapoMutex, pdMS_TO_TICKS(200)) == pdTRUE) {
           tapoData.online = false;
           xSemaphoreGive(tapoMutex);
@@ -296,10 +377,21 @@ void publishState(bool force = false) {
     pendingMqttPublish = true;
     return;
   }
+  if (echoHold && !force) {
+    if (now - echoHoldStart < ECHO_HOLD_MS) {
+      pendingMqttPublish = true;
+      return;
+    }
+    echoHold = false;
+  }
+  if (!takeMqttToken()) {
+    pendingMqttPublish = true; // Sent by loop() once the budget refills
+    return;
+  }
 
   JsonDocument doc;
   doc["power"]        = acPower ? 1 : 0;
-  doc["targetTemp"]   = (int)round(targetTemp);
+  doc["targetTemp"]   = serialized(String(targetTemp, 1));
   doc["roomTemp"]     = serialized(String(roomTemp, 1));
   
   // Mode mapping: 1=Cool, 2=Dry, 3=Fan, 4=Auto
@@ -350,6 +442,14 @@ void publishState(bool force = false) {
   }
   #endif
 
+  doc["fw"]           = 2; // Tells the dashboard these newer controls exist
+  doc["timerOn"]      = timerRemaining(1, timerOnMin, timerOnAt);
+  doc["timerOff"]     = timerRemaining(2, timerOffMin, timerOffAt);
+  doc["season"]       = seasonMode;
+  doc["unitF"]        = unitFahrenheit ? 1 : 0;
+  doc["coilSeq"]      = coilSeq;
+  doc["filterBase"]   = serialized(String(filterCleanedAt, 1));
+
   doc["online"]       = true;
 
   char buffer[768];
@@ -371,7 +471,7 @@ void handleBlueStarKey(const String &key, const String &value) {
   }
   else if (key == "02") {
     long raw = strtol(value.c_str(), nullptr, 16);
-    targetTemp = raw / 10.0f;
+    targetTemp = acTempToC(raw / 10.0f, true);
     stateChanged = true;
   }
   else if (key == "03") {
@@ -406,6 +506,28 @@ void handleBlueStarKey(const String &key, const String &value) {
     turboCool = (value == "3");
     stateChanged = true;
   }
+  else if (key == "08") { // Timer flags
+    timerFlags = value.toInt() & 3;
+    stateChanged = true;
+  }
+  else if (key == "09") { // On-timer, minutes from now
+    timerOnMin = strtol(value.c_str(), nullptr, 16);
+    timerOnAt = millis();
+    stateChanged = true;
+  }
+  else if (key == "10") { // Off-timer, minutes from now
+    timerOffMin = strtol(value.c_str(), nullptr, 16);
+    timerOffAt = millis();
+    stateChanged = true;
+  }
+  else if (key == "12") { // Temperature unit
+    unitFahrenheit = (value == "1");
+    stateChanged = true;
+  }
+  else if (key == "13") { // Season mode
+    seasonMode = value.toInt();
+    stateChanged = true;
+  }
   else if (key == "11") {
     comfortSleep = (value == "1");
     stateChanged = true;
@@ -423,6 +545,7 @@ void handleBlueStarKey(const String &key, const String &value) {
   else if (key == "62") { // Coil Temperature
     long raw = strtol(value.c_str(), nullptr, 16);
     coilTemp = raw / 10.0f;
+    coilSeq++;
     stateChanged = true;
   }
   else if (key == "44") {
@@ -437,19 +560,23 @@ void handleBlueStarKey(const String &key, const String &value) {
   }
   else if (key == "99") {
     long raw = strtol(value.c_str(), nullptr, 16);
-    roomTemp = raw / 10.0f;
+    roomTemp = acTempToC(raw / 10.0f, false);
     stateChanged = true;
   }
   else if (key == "00") { // Full State Dump
     if (value.length() >= 34) {
       acPower = (value.charAt(0) == '1');
-      targetTemp = strtol(value.substring(1, 4).c_str(), nullptr, 16) / 10.0f;
+      targetTemp = acTempToC(strtol(value.substring(1, 4).c_str(), nullptr, 16) / 10.0f, true);
       acMode = value.substring(4, 5).toInt();
       acFan = value.substring(5, 6).toInt();
       acVane = value.substring(6, 7).toInt();
       hSwing = value.substring(7, 8).toInt();
       displayLight = (value.charAt(23) == '1');
-      roomTemp = strtol(value.substring(31, 34).c_str(), nullptr, 16) / 10.0f;
+      roomTemp = acTempToC(strtol(value.substring(31, 34).c_str(), nullptr, 16) / 10.0f, false);
+      timerFlags = value.substring(9, 10).toInt();
+      timerOnMin = strtol(value.substring(10, 14).c_str(), nullptr, 16);
+      timerOffMin = strtol(value.substring(14, 18).c_str(), nullptr, 16);
+      timerOnAt = timerOffAt = millis();
       if (value.length() >= 51) {
         compRunHours = strtol(value.substring(39, 43).c_str(), nullptr, 16) / 4.0f;
         acRunHours = strtol(value.substring(43, 51).c_str(), nullptr, 16) / 4.0f;
@@ -462,7 +589,7 @@ void handleBlueStarKey(const String &key, const String &value) {
   }
 
   if (stateChanged) {
-    c1ModeActive = (acPower && acMode == 2 && ((int)round(targetTemp)) == 17 && acFan == 4 && turboCool);
+    c1ModeActive = (acPower && acMode == 2 && fabsf(targetTemp - 17.0f) < 0.1f && acFan == 4 && turboCool);
     publishState();
   }
 }
@@ -589,7 +716,7 @@ void startC1Sequence(int type) {
   // Step 1: Set 17C, High Fan, and ensure Turbo is OFF first
   sendBlueStarRecord("01", "1");   // Power ON
   sendBlueStarRecord("03", "2");   // Mode = Cool
-  sendBlueStarRecord("02", "0AA"); // Setpoint = 17C
+  sendBlueStarRecord("02", setpointValue(17.0f)); // Setpoint = 17C
   sendBlueStarRecord("04", "4");   // Fan = High
   sendBlueStarRecord("07", "0");   // Turbo = OFF (ensures AC settles before Turbo cycle)
 
@@ -700,17 +827,14 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
 
   bool isActivatingTurbo = (doc.containsKey("turbo") && doc["turbo"] == 1);
 
-  // Target Temperature (1-degree increments, 16C - 30C)
+  // Target Temperature (half-degree steps, 16C - 30C)
   if (doc.containsKey("targetTemp") && !isActivatingTurbo) {
     float t = doc["targetTemp"];
-    targetTemp = round(t);
+    targetTemp = roundf(t * 2.0f) / 2.0f;
     if (targetTemp < 16.0) targetTemp = 16.0;
     if (targetTemp > 30.0) targetTemp = 30.0;
     if (targetTemp != 17.0f) c1ModeActive = false;
-    int val = (int)(targetTemp * 10 + 0.5);
-    char buf[4];
-    snprintf(buf, sizeof(buf), "%03X", val);
-    sendBlueStarRecord("02", String(buf));
+    sendBlueStarRecord("02", setpointValue(targetTemp));
   }
 
   // Mode: 1=Cool, 2=Dry, 3=Fan, 4=Auto
@@ -795,6 +919,62 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   if (doc.containsKey("mute")) {
     buzzerMute = (doc["mute"] == 1);
     sendBlueStarRecord("58", buzzerMute ? "1" : "0");
+  }
+
+  // Timers, minutes from now (0 = cancel). The AC runs the countdown itself.
+  bool waitForEcho = false;
+  if (doc["timerOn"].is<int>() || doc["timerOff"].is<int>()) {
+    int flags = (timerRemaining(1, timerOnMin, timerOnAt) ? 1 : 0) |
+                (timerRemaining(2, timerOffMin, timerOffAt) ? 2 : 0);
+    auto setTimer = [&](const char* name, const char* key, int bit) {
+      if (!doc[name].is<int>()) return;
+      int minutes = constrain(doc[name].as<int>(), 0, TIMER_MAX_MIN);
+      if (minutes == 0) {
+        flags &= ~bit;
+        return;
+      }
+      char buf[5];
+      snprintf(buf, sizeof(buf), "%04X", minutes);
+      sendBlueStarRecord(key, String(buf));
+      flags |= bit;
+    };
+    setTimer("timerOn", "09", 1);
+    setTimer("timerOff", "10", 2);
+    sendBlueStarRecord("08", String(flags));
+    waitForEcho = true;
+  }
+
+  // Season mode: 0 off, 1 autumn, 2 summer, 3 monsoon
+  if (doc["season"].is<int>()) {
+    int s = doc["season"];
+    if (s >= 0 && s <= 3) {
+      sendBlueStarRecord("13", String(s));
+      waitForEcho = true;
+    }
+  }
+
+  // Temperature unit on the AC's own display
+  if (doc["unitF"].is<int>()) {
+    sendBlueStarRecord("12", doc["unitF"].as<int>() == 1 ? "1" : "0");
+    waitForEcho = true;
+  }
+
+  // Cooling check: read compressor speed and coil temperature once (the AC beeps for each)
+  if (doc["coolCheck"].is<int>()) {
+    sendBlueStarRecord("24", "0");
+    sendBlueStarRecord("62", "0");
+    waitForEcho = true;
+  }
+
+  // Filter cleaned: remember the AC's on-hours in flash
+  if (doc["filterReset"].is<int>() && acRunHours > 0) {
+    filterCleanedAt = acRunHours;
+    prefs.putFloat("filterAt", filterCleanedAt);
+  }
+
+  if (waitForEcho) {
+    echoHold = true;
+    echoHoldStart = millis();
   }
 
   #if defined(TAPO_P110_ENABLED) && (TAPO_P110_ENABLED == 1)
@@ -922,6 +1102,9 @@ void processTelnet() {
                             tapoData.relayOn ? "ON" : "OFF");
         xSemaphoreGive(tapoMutex);
       }
+      telnetClient.printf("[INFO] Tapo search: trying .%d | last web server .%d | login step %d, code %d, rejected %d\n",
+                          tapoPlug.scanHost, tapoPlug.lastOpenHost,
+                          tapoPlug.loginStep(), tapoPlug.loginCode(), tapoPlug.loginRejected() ? 1 : 0);
       #endif
     }
   }
@@ -936,9 +1119,13 @@ void setup() {
   // Set GPIO 17 drive capability to 40mA (GPIO_DRIVE_CAP_3) for strong signaling
   gpio_set_drive_capability((gpio_num_t)AC_TX_PIN, GPIO_DRIVE_CAP_3);
 
+  prefs.begin("bluestar", false);
+  filterCleanedAt = prefs.getFloat("filterAt", -1.0f);
+
   acSerial.begin(9600, SERIAL_8N1, AC_RX_PIN, AC_TX_PIN);
 
   WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false); // Mains powered: power saving only adds lag and lost packets
   WiFi.begin(ssid, pass);
   Serial.print("[WiFi] Connecting to Wi-Fi");
   while (WiFi.status() != WL_CONNECTED) {
@@ -991,8 +1178,8 @@ void loop() {
   processC1Sequence();
   processTelnet();
 
-  // Periodic telemetry publisher every 3s (keeps dashboard watchdog fresh & live power streaming)
-  if (mqttClient.connected() && (millis() - lastMqttPublishTime >= 3000)) {
+  // Periodic telemetry publisher (keeps dashboard watchdog fresh & live power streaming)
+  if (mqttClient.connected() && (millis() - lastMqttPublishTime >= MQTT_IDLE_PUBLISH_MS)) {
     pendingMqttPublish = true;
   }
 
