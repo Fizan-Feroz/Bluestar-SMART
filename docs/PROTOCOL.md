@@ -106,6 +106,9 @@ of echoing (worked for keys 24, 25, 29, 61, 62). Writing key `00` = `0` returns 
 The AC has **no clock**: the remote converts clock times into relative minutes. Pressing Sleep 3× on the
 remote clears both timers.
 
+⚠️ **Read-only over the Wi-Fi port (IC318QNU).** Writing `10=001E` followed by `08=2` switched the AC off at once
+and left no timer set. The ESP32 firmware counts down itself and sends key 01 instead.
+
 ### Status / counters
 
 | Key | Status | Meaning |

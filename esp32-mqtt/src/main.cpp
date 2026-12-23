@@ -20,6 +20,7 @@
 #include <ArduinoJson.h>
 #include <ArduinoOTA.h>
 #include <Preferences.h>
+#include "power_timer.h"
 #include <vector>
 #include <deque>
 
@@ -115,6 +116,9 @@ bool unitFahrenheit = false;    // Key 12
 uint8_t coilSeq = 0;            // Goes up with every coil reading
 float filterCleanedAt = -1.0f;  // AC on-hours at the last filter clean, kept in flash
 Preferences prefs;
+PowerTimer appOnTimer(true);    // Timers set from the dashboard, counted down here
+PowerTimer appOffTimer(false);
+bool acStateKnown = false;      // The AC has reported its power state since boot
 uint32_t echoHoldStart = 0;
 bool echoHold = false;          // Wait for the AC's answer before publishing
 static const uint32_t ECHO_HOLD_MS = 2500;
@@ -124,6 +128,23 @@ int timerRemaining(int flag, int minutes, uint32_t since) {
   if (!(timerFlags & flag)) return 0;
   int left = minutes - (int)((millis() - since) / 60000UL);
   return left > 0 ? left : 0;
+}
+
+// Minutes left for the dashboard: its own timer, else one set with the remote
+int timerOnLeft() {
+  return appOnTimer.active() ? appOnTimer.remaining(millis()) : timerRemaining(1, timerOnMin, timerOnAt);
+}
+int timerOffLeft() {
+  return appOffTimer.active() ? appOffTimer.remaining(millis()) : timerRemaining(2, timerOffMin, timerOffAt);
+}
+
+// Kept in flash so a power cut or restart does not lose a running timer
+void saveTimers() {
+  static int savedOn = -1, savedOff = -1;
+  int on = appOnTimer.remaining(millis());
+  int off = appOffTimer.remaining(millis());
+  if (on != savedOn) prefs.putInt("timerOn", savedOn = on);
+  if (off != savedOff) prefs.putInt("timerOff", savedOff = off);
 }
 
 // In °F mode the AC sends temperatures as °F x 10. Setpoints (16-30 °C, 61-86 °F) never overlap.
@@ -443,8 +464,8 @@ void publishState(bool force = false) {
   #endif
 
   doc["fw"]           = 2; // Tells the dashboard these newer controls exist
-  doc["timerOn"]      = timerRemaining(1, timerOnMin, timerOnAt);
-  doc["timerOff"]     = timerRemaining(2, timerOffMin, timerOffAt);
+  doc["timerOn"]      = timerOnLeft();
+  doc["timerOff"]     = timerOffLeft();
   doc["season"]       = seasonMode;
   doc["unitF"]        = unitFahrenheit ? 1 : 0;
   doc["coilSeq"]      = coilSeq;
@@ -467,6 +488,7 @@ void handleBlueStarKey(const String &key, const String &value) {
 
   if (key == "01") {
     acPower = (value == "1");
+    acStateKnown = true;
     stateChanged = true;
   }
   else if (key == "02") {
@@ -566,6 +588,7 @@ void handleBlueStarKey(const String &key, const String &value) {
   else if (key == "00") { // Full State Dump
     if (value.length() >= 34) {
       acPower = (value.charAt(0) == '1');
+      acStateKnown = true;
       targetTemp = acTempToC(strtol(value.substring(1, 4).c_str(), nullptr, 16) / 10.0f, true);
       acMode = value.substring(4, 5).toInt();
       acFan = value.substring(5, 6).toInt();
@@ -921,27 +944,15 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     sendBlueStarRecord("58", buzzerMute ? "1" : "0");
   }
 
-  // Timers, minutes from now (0 = cancel). The AC runs the countdown itself.
+  // Timers, minutes from now (0 = cancel), counted down by this bridge
   bool waitForEcho = false;
-  if (doc["timerOn"].is<int>() || doc["timerOff"].is<int>()) {
-    int flags = (timerRemaining(1, timerOnMin, timerOnAt) ? 1 : 0) |
-                (timerRemaining(2, timerOffMin, timerOffAt) ? 2 : 0);
-    auto setTimer = [&](const char* name, const char* key, int bit) {
-      if (!doc[name].is<int>()) return;
-      int minutes = constrain(doc[name].as<int>(), 0, TIMER_MAX_MIN);
-      if (minutes == 0) {
-        flags &= ~bit;
-        return;
-      }
-      char buf[5];
-      snprintf(buf, sizeof(buf), "%04X", minutes);
-      sendBlueStarRecord(key, String(buf));
-      flags |= bit;
-    };
-    setTimer("timerOn", "09", 1);
-    setTimer("timerOff", "10", 2);
-    sendBlueStarRecord("08", String(flags));
-    waitForEcho = true;
+  if (doc["timerOn"].is<int>()) {
+    appOnTimer.set(millis(), constrain(doc["timerOn"].as<int>(), 0, TIMER_MAX_MIN));
+    saveTimers();
+  }
+  if (doc["timerOff"].is<int>()) {
+    appOffTimer.set(millis(), constrain(doc["timerOff"].as<int>(), 0, TIMER_MAX_MIN));
+    saveTimers();
   }
 
   // Season mode: 0 off, 1 autumn, 2 summer, 3 monsoon
@@ -1120,6 +1131,8 @@ void setup() {
   gpio_set_drive_capability((gpio_num_t)AC_TX_PIN, GPIO_DRIVE_CAP_3);
 
   prefs.begin("bluestar", false);
+  appOnTimer.set(millis(), prefs.getInt("timerOn", 0));
+  appOffTimer.set(millis(), prefs.getInt("timerOff", 0));
   filterCleanedAt = prefs.getFloat("filterAt", -1.0f);
 
   acSerial.begin(9600, SERIAL_8N1, AC_RX_PIN, AC_TX_PIN);
@@ -1165,6 +1178,30 @@ void setup() {
   sendHandshake();
 }
 
+void processPowerTimers() {
+  uint32_t now = millis();
+  int running = appOnTimer.active() + appOffTimer.active();
+  if (!running) return;
+
+  if (appOffTimer.tick(now, acStateKnown, acPower)) {
+    dbgPrintln("[TIMER] Time is up, switching the AC off");
+    if (c1SeqStep != C1_SEQ_IDLE) cancelC1Sequence();
+    sendBlueStarRecord("01", "0");
+  }
+  if (appOnTimer.tick(now, acStateKnown, acPower)) {
+    dbgPrintln("[TIMER] Time is up, switching the AC on");
+    sendBlueStarRecord("01", "1");
+  }
+
+  static uint32_t lastSave = 0;
+  bool ended = appOnTimer.active() + appOffTimer.active() < running;
+  if (ended || now - lastSave >= 300000) { // Every 5 minutes is gentle on the flash
+    lastSave = now;
+    saveTimers();
+    if (ended) pendingMqttPublish = true;
+  }
+}
+
 void loop() {
   ArduinoOTA.handle();
 
@@ -1176,6 +1213,7 @@ void loop() {
   processIncomingSerial();
   processTxQueue();
   processC1Sequence();
+  processPowerTimers();
   processTelnet();
 
   // Periodic telemetry publisher (keeps dashboard watchdog fresh & live power streaming)
