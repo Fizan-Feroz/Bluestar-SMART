@@ -1,0 +1,173 @@
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">BS</div>
+      <div>
+        <div class="brand-name">Blue Star</div>
+        <div class="brand-sub">IC318QNU · Room AC</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn status-btn" id="connPill" type="button" onclick="openConfigModal()" title="MQTT connection — open settings"><span class="dot" id="connDot"></span><span id="connStatusText">Offline</span></button>
+      <button class="nav-btn" id="themeBtn" type="button" onclick="toggleTheme()">Theme</button>
+      <button class="nav-btn" id="soundBtn" type="button" onclick="toggleSound()">Sound on</button>
+      <button class="nav-btn" id="lockNavBtn" type="button" onclick="lockConsole()" hidden>Lock</button>
+      <button class="nav-btn" type="button" onclick="openConfigModal()">Settings</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="hero" aria-label="Blue Star IC318QNU indoor unit">
+      <div class="stage-word" aria-hidden="true">BLUE<br>STAR<small>IC318QNU · 1.5T Inverter</small></div>
+      <div id="canvas3d-container"></div>
+      <div class="stage-tools">
+        <div class="cam-row" role="group" aria-label="Camera views">
+          <button class="cam-btn active" id="camBtnHero" type="button" onclick="setCameraView('hero')">Studio</button>
+          <button class="cam-btn" id="camBtnAirflow" type="button" onclick="setCameraView('airflow')">Airflow</button>
+          <button class="cam-btn" id="camBtnLouver" type="button" onclick="setCameraView('louver')">Louver</button>
+          <button class="cam-btn" id="camBtnXray" type="button" onclick="setCameraView('xray')">X-Ray</button>
+        </div>
+        <div class="hint">Drag to orbit · Scroll to zoom</div>
+      </div>
+    </section>
+
+    <section class="console" aria-label="Air conditioner remote">
+      <div class="console-top">
+        <div class="lcd" aria-label="Remote display">
+          <div>
+            <div class="lcd-label">Set temp</div>
+            <div class="lcd-temp"><span class="num" id="targetTempNum">24</span><span class="unit">°C</span></div>
+          </div>
+          <div class="lcd-side">
+            <div class="lcd-line"><span>Room</span><b id="ambientReadout">27.0°C</b></div>
+            <div class="lcd-line"><span>Mode</span><b id="modeBadge">Cool</b></div>
+            <div class="lcd-line"><span>Fan</span><b id="fanBadge">High</b></div>
+            <div class="lcd-line"><span>Vane</span><b><span id="louverModeText">Auto</span> · <span id="louverDegreeText">54°</span></b></div>
+          </div>
+          <div class="lcd-bottom">
+            <div class="lcd-stat"><small>Comp</small><strong id="compHzVal">48 Hz</strong></div>
+            <div class="lcd-stat"><small>Coil</small><strong id="coilTempVal">7.8°C</strong></div>
+            <div class="lcd-stat"><small>Run</small><strong id="compHoursVal">1248 h</strong></div>
+            <div class="lcd-stat"><small>Filter</small><strong id="filterConditionVal">Clean</strong></div>
+          </div>
+        </div>
+
+        <div class="power-area">
+          <div class="remote-title">Room AC</div>
+          <div class="remote-model">Megmeet MD50BS</div>
+          <button class="power-key on" id="mainPowerBtn" type="button" onclick="togglePower()" aria-label="Power">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.99 6.99 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.05.8-3.9 2.1-5.3L5.68 5.28A8.96 8.96 0 0 0 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+          </button>
+          <div class="temp-note"><span class="lcd-label">Adjust</span><br><span class="delta" id="climateDeltaBadge">3.0° cooling</span></div>
+        </div>
+      </div>
+
+      <div class="temp-row">
+        <input type="range" id="tempSlider" min="16" max="30" step="1" value="24" aria-label="Target temperature" oninput="setTempFromSlider(this.value)">
+      </div>
+      <div class="range-labels"><span>16</span><span>30</span></div>
+
+      <div class="console-grid">
+        <div class="console-col">
+          <section class="remote-section" aria-label="Mode">
+            <div class="section-label"><h2>Mode</h2></div>
+            <div class="key-grid cols-4">
+              <button class="key active" id="modeBtn1" type="button" onclick="setMode(1)">Cool</button>
+              <button class="key" id="modeBtn2" type="button" onclick="setMode(2)">Dry</button>
+              <button class="key" id="modeBtn3" type="button" onclick="setMode(3)">Fan</button>
+              <button class="key" id="modeBtn4" type="button" onclick="setMode(4)">Auto</button>
+            </div>
+          </section>
+
+          <section class="remote-section" aria-label="Louver">
+            <div class="section-label"><h2>Louver</h2><output id="vaneBadge">Auto sweep</output></div>
+            <div class="key-grid cols-5">
+              <button class="key small active" id="vaneBtn0" type="button" onclick="setVane(0)">Auto</button>
+              <button class="key small" id="vaneBtn1" type="button" onclick="setVane(1)">Top</button>
+              <button class="key small" id="vaneBtn3" type="button" onclick="setVane(3)">Mid</button>
+              <button class="key small" id="vaneBtn5" type="button" onclick="setVane(5)">Floor</button>
+              <button class="key small" id="hSwingBtn" type="button" onclick="toggleHSwing()">4-Way</button>
+            </div>
+          </section>
+
+          <section class="remote-section" aria-label="Convertible capacity">
+            <div class="section-label"><h2>Capacity</h2><output id="convBadge">100%</output></div>
+            <div class="key-grid cols-4">
+              <button class="key active" id="convBtn1" type="button" onclick="setConvertible(1)">100%</button>
+              <button class="key" id="convBtn2" type="button" onclick="setConvertible(2)">80%</button>
+              <button class="key" id="convBtn3" type="button" onclick="setConvertible(3)">60%</button>
+              <button class="key" id="convBtn4" type="button" onclick="setConvertible(4)">40%</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="console-col">
+          <section class="remote-section" aria-label="Fan speed">
+            <div class="section-label"><h2>Fan</h2></div>
+            <div class="key-grid cols-6">
+              <button class="key small" id="fanBtn1" type="button" onclick="setFan(1)">Quiet</button>
+              <button class="key small" id="fanBtn2" type="button" onclick="setFan(2)">Low</button>
+              <button class="key small" id="fanBtn3" type="button" onclick="setFan(3)">Med</button>
+              <button class="key small active" id="fanBtn4" type="button" onclick="setFan(4)">High</button>
+              <button class="key small" id="fanBtn5" type="button" onclick="setFan(5)">Turbo</button>
+              <button class="key small" id="fanBtn6" type="button" onclick="setFan(6)">Auto</button>
+            </div>
+          </section>
+
+          <section class="remote-section" aria-label="Features">
+            <div class="section-label"><h2>Features</h2></div>
+            <div class="key-grid cols-5">
+              <button class="key small state-key" id="cardTurbo" type="button" onclick="toggleFeature('turbo')"><span>Turbo</span><span class="state"></span></button>
+              <button class="key small state-key" id="cardEco" type="button" onclick="toggleFeature('eco')"><span>Eco</span><span class="state"></span></button>
+              <button class="key small state-key" id="cardSleep" type="button" onclick="toggleFeature('sleep')"><span>Sleep</span><span class="state"></span></button>
+              <button class="key small state-key on" id="cardLight" type="button" onclick="toggleFeature('light')"><span>Light</span><span class="state"></span></button>
+              <button class="key small state-key" id="cardC1" type="button" onclick="toggleFeature('c1')"><span>C1</span><span class="state"></span></button>
+            </div>
+          </section>
+
+          <section class="remote-section" aria-label="Power and energy">
+            <div class="section-label"><h2>Energy</h2><output id="plugStatusBadge">Plug offline</output></div>
+            <div class="energy-strip">
+              <div class="energy-watt"><span id="plugPowerVal">--</span><small> W</small></div>
+              <div class="energy-meta"><span>Today <b id="plugTodayKwh">-- kWh</b></span><span>Month <b id="plugMonthKwh">-- kWh</b></span><span>Run <b id="plugRuntimeVal">--</b></span></div>
+              <button class="plug-toggle on" id="plugRelayBtn" type="button" role="switch" aria-checked="true" aria-label="Smart plug socket" onclick="togglePlugRelay()"></button>
+            </div>
+            <button class="danger-key" type="button" onclick="cyclePlugPower()">Hard reboot AC · 5s</button>
+          </section>
+        </div>
+      </div>
+
+      <div class="foot"><span>Megmeet MD50BS</span><span id="syncLabel">Waiting for bridge</span></div>
+    </section>
+  </main>
+
+  <div class="overlay open" id="lockScreen" role="dialog" aria-modal="true" aria-label="Unlock console">
+    <div class="box" id="lockBox">
+      <h2>Unlock</h2>
+      <p id="lockStatusMsg">Enter the 4-digit device PIN.</p>
+      <div class="pin-dots" aria-hidden="true"><div class="pin-dot" id="dot0"></div><div class="pin-dot" id="dot1"></div><div class="pin-dot" id="dot2"></div><div class="pin-dot" id="dot3"></div></div>
+      <div class="pad" role="group" aria-label="PIN keypad">
+        <button type="button" onclick="pressPin('1')">1</button><button type="button" onclick="pressPin('2')">2</button><button type="button" onclick="pressPin('3')">3</button>
+        <button type="button" onclick="pressPin('4')">4</button><button type="button" onclick="pressPin('5')">5</button><button type="button" onclick="pressPin('6')">6</button>
+        <button type="button" onclick="pressPin('7')">7</button><button type="button" onclick="pressPin('8')">8</button><button type="button" onclick="pressPin('9')">9</button>
+        <button type="button" onclick="clearPin()">Clear</button><button type="button" onclick="pressPin('0')">0</button><button type="button" onclick="backspacePin()">Del</button>
+      </div>
+      <label class="remember"><input type="checkbox" id="chkRemember" checked> Remember PIN on this device</label>
+      <div class="hint">Demo PIN: 1234</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="cfgModal" role="dialog" aria-modal="true" aria-label="MQTT settings">
+    <div class="modal-card">
+      <h3>MQTT settings</h3>
+      <div class="field"><label for="cfgHost">Broker host</label><input type="text" id="cfgHost" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="cfgPort">Port (WSS)</label><input type="number" id="cfgPort" inputmode="numeric"></div>
+      <div class="field"><label for="cfgUser">Username</label><input type="text" id="cfgUser" autocomplete="username" spellcheck="false"></div>
+      <div class="field"><label for="cfgPass">Access key</label><input type="password" id="cfgPass" autocomplete="current-password"></div>
+      <div class="modal-actions"><button class="btn-secondary" type="button" onclick="closeConfigModal()">Cancel</button><button class="btn-primary" type="button" onclick="saveMqttConfig()">Connect</button></div>
+    </div>
+  </div>
+  <div id="toastShelf" aria-live="polite"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script>

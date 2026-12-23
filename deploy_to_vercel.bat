@@ -4,7 +4,7 @@ echo       Deploying Blue Star AC to Vercel
 echo ==============================================
 echo.
 
-cd web-dashboard
+cd /d "%~dp0"
 echo Running Vercel deployment...
 call vercel --prod
 

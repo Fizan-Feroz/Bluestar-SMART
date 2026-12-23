@@ -8,3 +8,6 @@ __pycache__/
 ac-logs/
 *.log
 screenshots/
+.vercel/
+.vercel
+.env*
