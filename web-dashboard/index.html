@@ -3528,6 +3528,50 @@ html.modal-open body {
     let commandDebounceTimer = null;
     let pendingCommands = {};
 
+    // Status messages already on their way still carry the old value. For a few seconds after a
+    // change, keep what the user picked, then settle on the last value the AC reported.
+    const HOLD_MS = 5000;
+    const heldKeys = {}; // key -> { until, reported }
+    let holdTimer = null;
+
+    function holdValues(patch) {
+      const until = Date.now() + HOLD_MS;
+      Object.keys(patch).forEach((key) => { heldKeys[key] = { until }; });
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(releaseHeld, HOLD_MS + 20);
+    }
+
+    function withoutHeld(data) {
+      const now = Date.now();
+      const fresh = Object.assign({}, data);
+      Object.keys(heldKeys).forEach((key) => {
+        if (heldKeys[key].until <= now) {
+          delete heldKeys[key];
+        } else if (fresh[key] !== undefined) {
+          heldKeys[key].reported = fresh[key];
+          delete fresh[key];
+        }
+      });
+      return fresh;
+    }
+
+    function releaseHeld() {
+      const now = Date.now();
+      let next = 0;
+      Object.keys(heldKeys).forEach((key) => {
+        const { until, reported } = heldKeys[key];
+        if (until > now) {
+          next = Math.max(next, until - now);
+          return;
+        }
+        if (reported !== undefined) state[key] = Number(reported);
+        delete heldKeys[key];
+      });
+      if (next) holdTimer = setTimeout(releaseHeld, next + 20);
+      renderUI();
+      updateDisplayTexture();
+    }
+
     function sendCommand(patch) {
       if (!isUnlocked || !activePin) {
         document.getElementById("lockScreen").classList.remove("unlocked");
@@ -3535,15 +3579,16 @@ html.modal-open body {
       }
       Object.assign(state, patch);
       Object.assign(pendingCommands, patch);
+      holdValues(patch);
       lastTelemetryTime = Date.now(); // Keep session alive during active user interaction
 
       renderUI();
       updateDisplayTexture();
 
       clearTimeout(commandDebounceTimer);
-      // Rapid stepped inputs (e.g. temp +/-) are debounced 350ms to prevent Adafruit IO rate-limit disconnects
+      // Rapid stepped inputs (e.g. temp +/-) are debounced 500ms to prevent Adafruit IO rate-limit disconnects
       const isSteppedInput = patch.targetTemp !== undefined;
-      const delay = isSteppedInput ? 350 : 60;
+      const delay = isSteppedInput ? 500 : 60;
 
       commandDebounceTimer = setTimeout(() => {
         if (mqttClient && mqttClient.connected) {
@@ -4280,6 +4325,8 @@ html.modal-open body {
       hasLiveData = true;
       state.online = true;
       updateConnectionStatus("connected", "Live");
+
+      data = withoutHeld(data);
 
       // Sync PIN security hash broadcast from ESP32
       if (data.pinHash !== undefined) {
