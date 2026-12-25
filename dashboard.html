@@ -2307,6 +2307,8 @@ html.modal-open body {
           localStorage.removeItem("bluestar_device_pin");
         }
         say("Incorrect PIN. Try again.");
+      } else if (status === 403) {
+        say("The PIN is still 1234. Change it first, on a device that's already set up.");
       } else if (status === 429) {
         say("Too many wrong tries. Wait 15 minutes, then try again.");
       } else {

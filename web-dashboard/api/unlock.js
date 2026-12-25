@@ -57,13 +57,21 @@ module.exports = async (req, res) => {
   // Anything unexpected refuses the request: never hand out the key without the limit working
   try {
     if (overLimit(await history(), Date.now(), 0)) return res.status(429).json({ error: "locked" });
+    // The newest report that carries the PIN hash. The "mains off" message has none.
+    const status = await fetch(`${api}/bluestar-ac-status/data?limit=50`, { headers });
+    if (!status.ok) throw new Error("status " + status.status);
+    let expected = 0;
+    for (const row of await status.json()) {
+      try { expected = JSON.parse(row.value).pinHash || 0; } catch (e) {}
+      if (expected) break;
+    }
+    if (!expected) throw new Error("no pinHash yet");
+    // 1234 is public knowledge, so it never unlocks a new device
+    if (expected === hashPin("1234")) return res.status(403).json({ error: "default-pin" });
+
     await log("try");
     if (overLimit(await history(), Date.now(), 1)) return res.status(429).json({ error: "locked" });
 
-    const status = await fetch(`${api}/bluestar-ac-status/data/last`, { headers });
-    if (!status.ok) throw new Error("status " + status.status);
-    const expected = JSON.parse((await status.json()).value).pinHash;
-    if (!expected) throw new Error("no pinHash yet");
     if (hashPin(pin) !== expected) return res.status(401).json({ error: "wrong-pin" });
 
     await log("ok");
