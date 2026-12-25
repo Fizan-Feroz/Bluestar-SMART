@@ -2039,8 +2039,8 @@ html.modal-open body {
   </noscript>
 
   <!-- Load the 3D and MQTT engines after the shell paints. -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/mqtt@5.18.1/dist/mqtt.min.js" integrity="sha384-gf4djWDygxMaQPbjYqXMQ5debULwSwvKASjpxbwePfeJXOWp/h4naSWT4LEX5FwM" crossorigin="anonymous"></script>
 
   <script>
     // =========================================================================
@@ -2254,7 +2254,71 @@ html.modal-open body {
       updatePinDots();
     }
 
+    // A new device has no key yet: the server swaps the right PIN for it
+    let unlocking = false;
+    let keyFromServer = localStorage.getItem("bluestar_key_from_server") === "1";
+    async function unlockWithServer(candidate) {
+      if (unlocking) return;
+      unlocking = true;
+      const say = (text) => {
+        const el = document.getElementById("lockStatusMsg");
+        el.innerText = text;
+      };
+      const reset = () => {
+        pinBuffer = "";
+        updatePinDots();
+      };
+      say("Checking…");
+      let status = 0;
+      let data = null;
+      try {
+        const resp = await fetch("/api/unlock", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: candidate }), cache: "no-store"
+        });
+        status = resp.status;
+        if (resp.ok) data = await resp.json();
+      } catch (e) {}
+      unlocking = false;
+      reset();
+      if (data && data.key) {
+        const rememberEl = document.getElementById("chkRemember");
+        const remember = rememberEl ? rememberEl.checked : true;
+        mqttConfig.username = data.user;
+        mqttConfig.password = data.key;
+        if (remember) {
+          localStorage.setItem("bluestar_mqtt_cfg", JSON.stringify(mqttConfig));
+          localStorage.setItem("bluestar_key_from_server", "1");
+        }
+        keyFromServer = true;
+        applyPinHash(hashPin(candidate));
+        validatePin(candidate);
+        say("Enter the 4-digit device PIN to continue.");
+        reconnectDevice(false);
+        return;
+      }
+      if (status === 404 || status === 503 || location.protocol === "file:") {
+        showKeySetup(); // No server to ask: fall back to entering the key
+        return;
+      }
+      if (status === 401) {
+        if (candidate === activePin) {
+          activePin = "";
+          localStorage.removeItem("bluestar_device_pin");
+        }
+        say("Incorrect PIN. Try again.");
+      } else if (status === 429) {
+        say("Too many wrong tries. Wait 15 minutes, then try again.");
+      } else {
+        say("Couldn't check the PIN. Check the internet and try again.");
+      }
+    }
+
     function validatePin(candidate) {
+      if (!mqttConfig.password) {
+        unlockWithServer(candidate);
+        return;
+      }
       if (!(state.pinHash || devicePinHash)) {
         pinBuffer = "";
         updatePinDots("error");
@@ -2314,6 +2378,17 @@ html.modal-open body {
       activePin = "";
       isUnlocked = false;
       localStorage.removeItem("bluestar_device_pin");
+      // Locked means locked: forget a key the PIN can fetch again, and drop the live connection
+      if (keyFromServer) {
+        keyFromServer = false;
+        localStorage.removeItem("bluestar_key_from_server");
+        saveKey("");
+        if (mqttClient) {
+          try { mqttClient.end(true); } catch (e) {}
+          mqttClient = null;
+        }
+        updateConnectionStatus("offline", "Locked");
+      }
       pinBuffer = "";
       updatePinDots();
       document.getElementById("lockScreen").classList.remove("unlocked");
@@ -2355,7 +2430,7 @@ html.modal-open body {
 
     // Keyboard shortcut listener for numeric PIN entry
     window.addEventListener("keydown", (e) => {
-      if (isUnlocked || !mqttConfig.password || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (isUnlocked || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.key >= "0" && e.key <= "9") {
         pressPin(e.key);
       } else if (e.key === "Backspace") {
@@ -2450,6 +2525,15 @@ html.modal-open body {
       checkInitialLock();
     }
 
+    // Shows the PIN pad again without forgetting the remembered PIN
+    function lockScreenOnly() {
+      isUnlocked = false;
+      const lock = document.getElementById("lockScreen");
+      lock.classList.remove("unlocked");
+      lock.setAttribute("aria-hidden", "false");
+      document.body.classList.remove("unlocked");
+    }
+
     // true = accepted, false = refused, null = could not tell (no internet)
     async function testKey(username, key) {
       try {
@@ -2506,7 +2590,8 @@ html.modal-open body {
         mqttClient = null;
       }
       closeConfigModal();
-      showKeySetup("The saved key no longer works. Paste the new Adafruit IO key.");
+      lockScreenOnly();
+      if (activePin) unlockWithServer(activePin);
     }
 
     // ---- PIN change: the bridge checks the current PIN and stores the new one ----
@@ -4748,8 +4833,8 @@ html.modal-open body {
         return;
       }
       if (!mqttConfig.username || !mqttConfig.password) {
-        updateConnectionStatus("offline", "Not set up");
-        showKeySetup();
+        updateConnectionStatus("offline", "Locked");
+        if (activePin) unlockWithServer(activePin); // Remembered PIN, key gone: fetch it quietly
         return;
       }
 
@@ -4841,7 +4926,8 @@ html.modal-open body {
       document.getElementById("cfgHost").value = mqttConfig.host || "io.adafruit.com";
       document.getElementById("cfgPort").value = mqttConfig.port || 443;
       document.getElementById("cfgUser").value = mqttConfig.username || DEFAULT_USER;
-      document.getElementById("cfgPass").value = mqttConfig.password || "";
+      document.getElementById("cfgPass").value = ""; // Never put the saved key back on screen
+      document.getElementById("cfgPass").placeholder = mqttConfig.password ? "Saved. Leave blank to keep" : "Enter access key";
       loadDevices();
       const modal = document.getElementById("cfgModal");
       modal.classList.add("open");
