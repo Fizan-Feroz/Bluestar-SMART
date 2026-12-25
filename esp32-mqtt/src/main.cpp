@@ -389,6 +389,23 @@ uint32_t hashPin(const char* p) {
   return h;
 }
 
+// The PIN lives in flash so it can be changed from the dashboard; DEVICE_PIN is the first one
+String devicePin;
+
+bool isPin(const char* p) {
+  if (!p || strlen(p) != 4) return false;
+  for (int i = 0; i < 4; i++) if (!isdigit((unsigned char)p[i])) return false;
+  return true;
+}
+
+void loadPin() {
+  #ifdef DEVICE_PIN
+  devicePin = prefs.getString("pin", DEVICE_PIN);
+  #else
+  devicePin = prefs.getString("pin", "");
+  #endif
+}
+
 // Publish AC state to HiveMQ as JSON
 void publishState(bool force = false) {
   if (!mqttClient.connected()) return;
@@ -447,9 +464,7 @@ void publishState(bool force = false) {
   doc["coilTemp"]     = serialized(String(coilTemp, 1));
   doc["acHours"]      = serialized(String(acRunHours, 1));
   doc["compHours"]    = serialized(String(compRunHours, 1));
-  #ifdef DEVICE_PIN
-  doc["pinHash"]      = hashPin(DEVICE_PIN);
-  #endif
+  if (devicePin.length()) doc["pinHash"] = hashPin(devicePin.c_str());
 
   #if defined(TAPO_P110_ENABLED) && (TAPO_P110_ENABLED == 1)
   if (tapoMutex && xSemaphoreTake(tapoMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
@@ -463,7 +478,7 @@ void publishState(bool force = false) {
   }
   #endif
 
-  doc["fw"]           = 2; // Tells the dashboard these newer controls exist
+  doc["fw"]           = 3; // Tells the dashboard these newer controls exist
   doc["timerOn"]      = timerOnLeft();
   doc["timerOff"]     = timerOffLeft();
   doc["season"]       = seasonMode;
@@ -813,12 +828,43 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   memcpy(jsonBuf, payload, length);
   jsonBuf[length] = '\0';
 
-  Serial.printf("[MQTT RX] %s: %s\n", topic, jsonBuf);
-  dbgPrintf("[MQTT RX] %s: %s\n", topic, jsonBuf);
-
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, jsonBuf);
   if (err) return;
+
+  // Every command needs the PIN. Five wrong ones in a row pause commands for a minute.
+  static uint8_t wrongPins = 0;
+  static uint32_t wrongPinAt = 0;
+  if (wrongPins >= 5) {
+    if (millis() - wrongPinAt < 60000) return;
+    wrongPins = 0;
+  }
+  if (devicePin.length()) {
+    const char* pin = doc["pin"] | "";
+    if (devicePin != pin) {
+      wrongPins++;
+      wrongPinAt = millis();
+      dbgPrintln("[MQTT RX] Rejected: wrong PIN");
+      pendingMqttPublish = true; // Puts the dashboard back in step
+      return;
+    }
+    wrongPins = 0;
+  }
+  doc.remove("pin");
+
+  if (!doc["newPin"].isNull()) {
+    const char* next = doc["newPin"] | "";
+    if (isPin(next) && prefs.putString("pin", next) > 0) {
+      devicePin = next;
+      dbgPrintln("[MQTT RX] PIN changed");
+    }
+    publishState(true);
+    return;
+  }
+
+  String shown;
+  serializeJson(doc, shown);
+  dbgPrintf("[MQTT RX] %s: %s\n", topic, shown.c_str());
 
   // Power OFF handling: if turning off, clear any pending TX queue and cancel C1
   if (doc.containsKey("power") && doc["power"] == 0) {
@@ -1131,6 +1177,7 @@ void setup() {
   gpio_set_drive_capability((gpio_num_t)AC_TX_PIN, GPIO_DRIVE_CAP_3);
 
   prefs.begin("bluestar", false);
+  loadPin();
   appOnTimer.set(millis(), prefs.getInt("timerOn", 0));
   appOffTimer.set(millis(), prefs.getInt("timerOff", 0));
   filterCleanedAt = prefs.getFloat("filterAt", -1.0f);

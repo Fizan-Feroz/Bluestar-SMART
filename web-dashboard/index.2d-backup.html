@@ -1017,7 +1017,7 @@
 
   // Pre-configured Adafruit IO Credentials
   const DEFAULT_USER = "fizan_feroz";
-  const DEFAULT_KEY  = atob("YWlvX2ZwdmMyNnRJZzZCS1VWMkpMeVZJVkRZaDBoZUU=");
+  const DEFAULT_KEY  = ""; // Never put the key here: this file is public
 
   let mqttConfig = JSON.parse(localStorage.getItem("bluestar_mqtt_cfg")) || {};
   mqttConfig.host = mqttConfig.host || "io.adafruit.com";

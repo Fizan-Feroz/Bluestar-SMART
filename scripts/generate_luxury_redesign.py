@@ -2555,7 +2555,7 @@ html[data-theme="light"] .theme-moon { display: block; }
     // MQTT NETWORKING & COMMAND ENGINE
     // =========================================================================
     const DEFAULT_USER = "fizan_feroz";
-    const DEFAULT_KEY  = atob("YWlvX2ZwdmMyNnRJZzZCS1VWMkpMeVZJVkRZaDBoZUU=");
+    const DEFAULT_KEY  = ""; // Never put the key here: this file is public
     let mqttClient = null;
     let mqttConfig = { host: "io.adafruit.com", port: 443, username: DEFAULT_USER, password: DEFAULT_KEY };
 

@@ -860,6 +860,46 @@ html[data-theme="light"] .theme-icon-moon {
   animation: spin 0.85s linear infinite;
 }
 
+/* First-time key entry and PIN change */
+.key-setup {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.key-setup[hidden] {
+  display: none;
+}
+
+.key-setup .form-input,
+.key-setup .btn-primary {
+  width: 100%;
+  height: 48px;
+}
+
+.lock-box.needs-key > :not(.lock-brand):not(.key-setup) {
+  display: none;
+}
+
+.pin-change {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.device-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
 /* Timer, season, care and running cost */
 .group[hidden],
 .feature-card[hidden],
@@ -1910,7 +1950,22 @@ html.modal-open body {
 
       <div class="modal-note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>
-        <span>Credentials stay in this browser. The bridge publishes AC state to the <strong>bluestar-ac-status</strong> feed.</span>
+        <span>The key is saved only in this browser. The bridge publishes AC state to the <strong>bluestar-ac-status</strong> feed.</span>
+      </div>
+
+      <form class="pin-change" id="pinChange" onsubmit="changePin(event)">
+        <span class="form-label">Change PIN</span>
+        <div class="form-grid">
+          <input type="password" class="form-input" id="newPin1" aria-label="New 4-digit PIN" placeholder="New PIN" inputmode="numeric" maxlength="4" autocomplete="off">
+          <input type="password" class="form-input" id="newPin2" aria-label="Repeat new PIN" placeholder="Repeat" inputmode="numeric" maxlength="4" autocomplete="off">
+        </div>
+        <button class="btn-secondary" type="submit">Change PIN</button>
+        <span class="care-note" id="pinMsg" aria-live="polite"></span>
+      </form>
+
+      <div class="pin-change">
+        <span class="form-label">Recent devices</span>
+        <ul class="device-list" id="deviceList"></ul>
       </div>
 
       <button class="btn-install" id="installAppBtn" type="button" onclick="installPwa()" hidden>
@@ -1933,6 +1988,13 @@ html.modal-open body {
   <div class="lock-overlay" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
     <div class="lock-box" id="lockBox">
       <div class="lock-brand">Blue Star</div>
+
+      <form class="key-setup" id="keySetup" onsubmit="submitKey(event)" hidden>
+        <div class="lock-heading">Set up this device</div>
+        <div class="lock-desc" id="keyMsg" aria-live="polite">Paste your Adafruit IO key. You only do this once on each device.</div>
+        <input type="password" class="form-input" id="keyInput" aria-label="Adafruit IO key" placeholder="Adafruit IO key" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn-primary" id="keyBtn" type="submit">Connect</button>
+      </form>
 
       <div class="lock-heading" id="lockHeading">Enter PIN</div>
       <div class="lock-desc" id="lockStatusMsg" aria-live="polite">Enter the 4-digit device PIN to continue.</div>
@@ -1959,7 +2021,9 @@ html.modal-open body {
         <button class="pad-key util" type="button" aria-label="Delete last digit" onclick="backspacePin()">Delete</button>
       </div>
 
-      <div class="pin-hint" id="pinHint">Default demo PIN: 1234</div>
+      <div class="pin-hint" id="pinHint">The PIN is still 1234. Change it in Settings.</div>
+
+      <p class="care-note">Unlocking records this device, its IP address and rough location.</p>
 
       <label class="remember-toggle">
         <input type="checkbox" id="chkRemember" checked>
@@ -2020,7 +2084,7 @@ html.modal-open body {
       soundEnabled: true,
       currentCameraView: 'hero',
       isXray: false,
-      pinHash: 2088290703 // Default hash for "1234"
+      pinHash: null // Reported by the bridge
     };
 
     // =========================================================================
@@ -2126,7 +2190,10 @@ html.modal-open body {
     let activePin = localStorage.getItem("bluestar_device_pin") || "";
     let pinBuffer = "";
     let isUnlocked = false;
-    let devicePinHash = 2088290703; // Default hash for "1234", synced from ESP32 state packet
+    // Last PIN hash the bridge reported. Null until this device has connected once.
+    let devicePinHash = Number(localStorage.getItem("bluestar_pin_hash")) || null;
+    const DEFAULT_PIN_HASH = 2088290703; // "1234", only used to nag about changing it
+    let requestedPin = ""; // New PIN sent to the bridge, waiting for confirmation
 
     function hashPin(p) {
       let h = 5381;
@@ -2188,6 +2255,13 @@ html.modal-open body {
     }
 
     function validatePin(candidate) {
+      if (!(state.pinHash || devicePinHash)) {
+        pinBuffer = "";
+        updatePinDots("error");
+        document.getElementById("lockStatusMsg").innerText = "Waiting for the AC to connect. Try again in a moment.";
+        setTimeout(() => updatePinDots(), 750);
+        return;
+      }
       const candidateHash = hashPin(candidate);
       const expectedHash = state.pinHash || devicePinHash;
 
@@ -2210,6 +2284,7 @@ html.modal-open body {
         if (lockBtn) lockBtn.style.display = "flex";
         pinBuffer = "";
         updatePinDots();
+        reportVisit();
       } else {
         // Access Denied
         if (typeof playAudio === "function") playAudio('beep');
@@ -2252,7 +2327,7 @@ html.modal-open body {
       const hint = document.getElementById("pinHint");
       if (!hint) return;
       const expectedHash = state.pinHash || devicePinHash;
-      hint.classList.toggle("visible", expectedHash === 2088290703);
+      hint.classList.toggle("visible", expectedHash === DEFAULT_PIN_HASH);
     }
 
     function checkInitialLock() {
@@ -2266,6 +2341,7 @@ html.modal-open body {
           document.body.classList.add("unlocked");
           const lockBtn = document.getElementById("lockNavBtn");
           if (lockBtn) lockBtn.style.display = "flex";
+          reportVisit();
           return;
         }
       }
@@ -2279,7 +2355,7 @@ html.modal-open body {
 
     // Keyboard shortcut listener for numeric PIN entry
     window.addEventListener("keydown", (e) => {
-      if (isUnlocked) return;
+      if (isUnlocked || !mqttConfig.password || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.key >= "0" && e.key <= "9") {
         pressPin(e.key);
       } else if (e.key === "Backspace") {
@@ -2288,6 +2364,196 @@ html.modal-open body {
         clearPin();
       }
     });
+
+    // ---- Who is using the dashboard ----
+    let deviceId = localStorage.getItem("bluestar_device_id");
+    if (!deviceId) {
+      deviceId = Math.random().toString(36).slice(2, 6);
+      localStorage.setItem("bluestar_device_id", deviceId);
+    }
+
+    let visitSent = false;
+    async function reportVisit() {
+      if (visitSent || !isUnlocked || !mqttConfig.password || !location.protocol.startsWith("http")) return;
+      visitSent = true;
+      let model = "";
+      try {
+        const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+        model = `${hints.model} ${hints.platform} ${hints.platformVersion}`.trim();
+      } catch (e) {} // Only Chromium browsers tell
+      fetch("/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-AIO-Key": mqttConfig.password },
+        body: JSON.stringify({
+          user: mqttConfig.username,
+          id: deviceId,
+          model,
+          screen: `${screen.width}x${screen.height}@${window.devicePixelRatio}`,
+          lang: navigator.language,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          app: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true
+        })
+      }).catch(() => { visitSent = false; });
+    }
+
+    function deviceName(v) {
+      const ua = v.ua || "";
+      const kind = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android"
+        : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Unknown";
+      const browser = /Edg\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox"
+        : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "";
+      return `${kind} ${browser}${v.app ? " app" : ""}`;
+    }
+
+    async function loadDevices() {
+      const list = document.getElementById("deviceList");
+      if (!mqttConfig.password) return;
+      list.textContent = "Loading…";
+      try {
+        const resp = await fetch(`https://io.adafruit.com/api/v2/${mqttConfig.username}/feeds/bluestar-ac-access/data?limit=30`, {
+          headers: { "X-AIO-Key": mqttConfig.password }, cache: "no-store"
+        });
+        const rows = resp.ok ? await resp.json() : [];
+        const seen = new Set();
+        list.textContent = "";
+        rows.forEach((row) => {
+          let v;
+          try { v = JSON.parse(row.value); } catch (e) { return; }
+          if (seen.has(v.id)) return;
+          seen.add(v.id);
+          const item = document.createElement("li");
+          // textContent only: these values come from other people's browsers
+          item.textContent = `${v.id}${v.id === deviceId ? " (this one)" : ""} · ${deviceName(v)} · ${v.place || "unknown place"} · ${v.ip} · ${new Date(row.created_at).toLocaleString()}`;
+          list.appendChild(item);
+        });
+        if (!list.children.length) list.textContent = "Nothing recorded yet.";
+      } catch (e) {
+        list.textContent = "Couldn't load the list.";
+      }
+    }
+
+    // ---- Adafruit key: entered once per device, never shipped with the page ----
+    function showKeySetup(message) {
+      document.getElementById("keySetup").hidden = false;
+      document.getElementById("lockBox").classList.add("needs-key");
+      if (message) document.getElementById("keyMsg").textContent = message;
+      const lock = document.getElementById("lockScreen");
+      lock.classList.remove("unlocked");
+      lock.setAttribute("aria-hidden", "false");
+      document.body.classList.remove("unlocked");
+      isUnlocked = false;
+    }
+
+    function hideKeySetup() {
+      document.getElementById("keySetup").hidden = true;
+      document.getElementById("lockBox").classList.remove("needs-key");
+      checkInitialLock();
+    }
+
+    // true = accepted, false = refused, null = could not tell (no internet)
+    async function testKey(username, key) {
+      try {
+        const resp = await fetch(`https://io.adafruit.com/api/v2/${encodeURIComponent(username)}/feeds/bluestar-ac-status/data/last`, {
+          headers: { 'X-AIO-Key': key }, cache: 'no-store'
+        });
+        if (resp.status === 401 || resp.status === 403) return false;
+        return resp.ok || resp.status === 404 ? true : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function submitKey(event) {
+      event.preventDefault();
+      const input = document.getElementById("keyInput");
+      const msg = document.getElementById("keyMsg");
+      const btn = document.getElementById("keyBtn");
+      const key = input.value.trim();
+      if (!key) {
+        msg.textContent = "Paste the key first.";
+        return;
+      }
+      btn.disabled = true;
+      msg.textContent = "Checking the key…";
+      const ok = await testKey(mqttConfig.username, key);
+      btn.disabled = false;
+      if (ok !== true) {
+        msg.textContent = ok === false ? "Adafruit refused that key. Copy it again and retry."
+          : "Couldn't reach Adafruit. Check the internet connection and retry.";
+        return;
+      }
+      input.value = "";
+      saveKey(key);
+      hideKeySetup();
+      reconnectDevice(false);
+    }
+
+    function saveKey(key) {
+      mqttConfig.password = key;
+      localStorage.setItem("bluestar_mqtt_cfg", JSON.stringify(mqttConfig));
+    }
+
+    // A key that was replaced on Adafruit's site stops working everywhere. Ask for the new one.
+    let keyCheckAt = 0;
+    async function checkKeyStillValid() {
+      if (!mqttConfig.password || Date.now() - keyCheckAt < 15000) return;
+      keyCheckAt = Date.now();
+      const tested = mqttConfig.password;
+      if (await testKey(mqttConfig.username, tested) !== false || mqttConfig.password !== tested) return;
+      saveKey("");
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+      closeConfigModal();
+      showKeySetup("The saved key no longer works. Paste the new Adafruit IO key.");
+    }
+
+    // ---- PIN change: the bridge checks the current PIN and stores the new one ----
+    function changePin(event) {
+      event.preventDefault();
+      const one = document.getElementById("newPin1");
+      const two = document.getElementById("newPin2");
+      const say = (text) => { document.getElementById("pinMsg").textContent = text; };
+      if (!isUnlocked || !activePin) return say("Unlock first.");
+      if (state.fw < 3) return say("The ESP32 needs its update before the PIN can be changed.");
+      if (!state.online || !mqttClient || !mqttClient.connected) return say("Not connected. Try again when it says Live.");
+      if (!/^\d{4}$/.test(one.value)) return say("Use exactly 4 digits.");
+      if (one.value !== two.value) return say("The two PINs don't match.");
+      if (one.value === activePin) return say("That is already the PIN.");
+      if (/^(\d)\1{3}$/.test(one.value) || "01234567890".includes(one.value) || "09876543210".includes(one.value)) {
+        return say("Too easy to guess. Pick another.");
+      }
+      requestedPin = one.value;
+      mqttClient.publish(`${mqttConfig.username}/feeds/bluestar-ac-set`, JSON.stringify({ pin: activePin, newPin: requestedPin }));
+      one.value = two.value = "";
+      say("Saving…");
+      setTimeout(() => {
+        if (!requestedPin) return;
+        requestedPin = "";
+        say("The ESP32 didn't confirm the change. The old PIN still applies.");
+      }, 12000);
+    }
+
+    // Called with every PIN hash the bridge reports
+    function applyPinHash(hash) {
+      if (!Number.isFinite(hash) || hash <= 0) return;
+      const firstReport = !(state.pinHash || devicePinHash);
+      devicePinHash = state.pinHash = hash;
+      localStorage.setItem("bluestar_pin_hash", String(hash));
+      if (requestedPin && hashPin(requestedPin) === hash) {
+        activePin = requestedPin;
+        requestedPin = "";
+        if (localStorage.getItem("bluestar_device_pin")) localStorage.setItem("bluestar_device_pin", activePin);
+        document.getElementById("pinMsg").textContent = "PIN changed. Other devices will ask for the new one.";
+      }
+      updatePinHint();
+      if (activePin && hashPin(activePin) !== hash) {
+        lockConsole();
+      } else if (firstReport && !isUnlocked && mqttConfig.password) {
+        checkInitialLock();
+      }
+    }
 
     // Built-in smooth Tween Engine
     const tween = {
@@ -2317,25 +2583,22 @@ html.modal-open body {
       }
     };
 
-    // Pre-configured Adafruit IO Credentials
     const DEFAULT_USER = "fizan_feroz";
-    const DEFAULT_KEY  = atob("YWlvX2ZwdmMyNnRJZzZCS1VWMkpMeVZJVkRZaDBoZUU=");
 
     let mqttClient = null;
     let mqttConfig = {
       host: "io.adafruit.com",
       port: 443,
       username: DEFAULT_USER,
-      password: DEFAULT_KEY
+      password: "" // Entered on each device, see showKeySetup()
     };
 
     const savedConfig = localStorage.getItem("bluestar_mqtt_cfg");
     if (savedConfig) {
       try { Object.assign(mqttConfig, JSON.parse(savedConfig)); } catch (e) {}
     }
-    // Always fall back to valid credentials if stored values were empty
     mqttConfig.username = mqttConfig.username || DEFAULT_USER;
-    mqttConfig.password = mqttConfig.password || DEFAULT_KEY;
+    mqttConfig.password = mqttConfig.password || "";
 
     // =========================================================================
     // 2. THREE.JS 3D SCENE — HIGH-FIDELITY BLUE STAR DIGITAL TWIN
@@ -3592,7 +3855,7 @@ html.modal-open body {
 
       commandDebounceTimer = setTimeout(() => {
         if (mqttClient && mqttClient.connected) {
-          const cmd = Object.assign({}, pendingCommands, { pin: activePin });
+          const cmd = Object.assign({}, pendingCommands, { pin: activePin, by: deviceId });
           pendingCommands = {};
           const topic = `${mqttConfig.username}/feeds/bluestar-ac-set`;
           mqttClient.publish(topic, JSON.stringify(cmd));
@@ -4330,12 +4593,7 @@ html.modal-open body {
 
       // Sync PIN security hash broadcast from ESP32
       if (data.pinHash !== undefined) {
-        devicePinHash = data.pinHash;
-        state.pinHash = data.pinHash;
-        updatePinHint();
-        if (activePin && hashPin(activePin) !== data.pinHash) {
-          lockConsole();
-        }
+        applyPinHash(Number(data.pinHash));
       }
 
       if (data.power !== undefined) state.power = Number(data.power);
@@ -4390,10 +4648,12 @@ html.modal-open body {
           headers: { 'X-AIO-Key': mqttConfig.password },
           cache: 'no-store'
         });
+        if (resp.status === 401 || resp.status === 403) checkKeyStillValid();
         if (!resp.ok) return false;
         const item = await resp.json();
         if (item && item.value) {
           const data = JSON.parse(item.value);
+          if (data.pinHash !== undefined) applyPinHash(Number(data.pinHash)); // Lets the PIN work while the AC is off
           const recordTime = new Date(item.created_at || item.updated_at).getTime();
           const ageSeconds = (Date.now() - recordTime) / 1000;
           if (ageSeconds < 90 && data.online !== false) {
@@ -4488,7 +4748,8 @@ html.modal-open body {
         return;
       }
       if (!mqttConfig.username || !mqttConfig.password) {
-        updateConnectionStatus("offline", "No Credentials");
+        updateConnectionStatus("offline", "Not set up");
+        showKeySetup();
         return;
       }
 
@@ -4528,6 +4789,7 @@ html.modal-open body {
         });
 
         mqttClient.on('error', () => {
+          checkKeyStillValid();
           updateConnectionStatus("error", "Retrying");
           setSyncLabel("Reconnecting");
         });
@@ -4579,7 +4841,8 @@ html.modal-open body {
       document.getElementById("cfgHost").value = mqttConfig.host || "io.adafruit.com";
       document.getElementById("cfgPort").value = mqttConfig.port || 443;
       document.getElementById("cfgUser").value = mqttConfig.username || DEFAULT_USER;
-      document.getElementById("cfgPass").value = mqttConfig.password || DEFAULT_KEY;
+      document.getElementById("cfgPass").value = mqttConfig.password || "";
+      loadDevices();
       const modal = document.getElementById("cfgModal");
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
@@ -4602,7 +4865,7 @@ html.modal-open body {
       mqttConfig.host = document.getElementById("cfgHost").value.trim() || "io.adafruit.com";
       mqttConfig.port = parseInt(document.getElementById("cfgPort").value) || 443;
       mqttConfig.username = document.getElementById("cfgUser").value.trim() || DEFAULT_USER;
-      mqttConfig.password = document.getElementById("cfgPass").value.trim() || DEFAULT_KEY;
+      mqttConfig.password = document.getElementById("cfgPass").value.trim() || mqttConfig.password;
       localStorage.setItem("bluestar_mqtt_cfg", JSON.stringify(mqttConfig));
       closeConfigModal();
       updateConnectionStatus("connecting", "Syncing");
