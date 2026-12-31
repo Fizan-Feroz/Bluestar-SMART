@@ -330,6 +330,45 @@ html[data-theme="light"] .theme-icon-moon {
   display: flex;
 }
 
+.outdoor-note {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--nav-h) + var(--safe-top) + 46px);
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.outdoor-note[hidden] {
+  display: none;
+}
+
+.outdoor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-2);
+  opacity: 0.4;
+}
+
+.outdoor-note.running .outdoor-dot {
+  background: var(--copper);
+  opacity: 1;
+}
+
+.outdoor-note button {
+  margin-left: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .cam-btn {
   position: relative;
   height: 40px;
@@ -1434,6 +1473,14 @@ html.modal-open body {
     right: 4px;
   }
 
+  .camera-toolbar .cam-btn {
+    padding: 0 9px;
+  }
+
+  .outdoor-note {
+    left: 14px;
+  }
+
   .hero {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 20px;
@@ -1603,6 +1650,13 @@ html.modal-open body {
         <button class="cam-btn" id="camBtnAirflow" type="button" aria-pressed="false" onclick="setCameraView('airflow')">Airflow</button>
         <button class="cam-btn" id="camBtnXray" type="button" aria-pressed="false" onclick="setCameraView('xray')">X-ray</button>
         <button class="cam-btn" id="camBtnDisplay" type="button" aria-pressed="false" onclick="setCameraView('display')">Display</button>
+        <button class="cam-btn" id="camBtnOutdoor" type="button" aria-pressed="false" onclick="setCameraView('outdoor')">Outdoor</button>
+      </div>
+
+      <div class="outdoor-note" id="outdoorNote" hidden>
+        <span class="outdoor-dot" aria-hidden="true"></span>
+        <span id="outdoorText" role="status">AC offline</span>
+        <button type="button" id="seeInsideBtn" aria-pressed="false" onclick="toggleSeeThrough()">See inside</button>
       </div>
 
       <div class="model-loader" id="modelLoader" role="status" aria-live="polite">
@@ -3062,6 +3116,7 @@ html.modal-open body {
         buildWall();
         buildBlueStarAC();
         buildAirflow();
+        buildOutdoorUnit();
         setupOrbitListeners();
         applyStageTheme(currentTheme());
 
@@ -3571,6 +3626,315 @@ html.modal-open body {
     }
 
     // ------------------------------------------------------------------
+    // Outdoor unit
+    // ------------------------------------------------------------------
+    // The AC only reports compressor speed when asked, so the smart plug's wattage is the live signal
+    const COMPRESSOR_ON_W = 200;
+    function compressorStatus() {
+      if (!hasLiveData || state.online === false) return { known: false, text: "AC offline" };
+      if (!state.p110_online || state.p110_power == null) return { known: false, text: "Plug offline, can't tell" };
+      const watts = Math.round(state.p110_power);
+      const on = watts >= COMPRESSOR_ON_W;
+      return { known: true, on, watts, load: on ? Math.min(1, (watts - COMPRESSOR_ON_W) / 1300) : 0 };
+    }
+
+    const OU_W = 1.74;          // 74 x 48 x 25 cm, on the same scale as the 95 cm indoor unit
+    const OU_H = 1.13;
+    const OU_D = 0.59;
+    let outdoor = null;
+    let outdoorSeeThrough = false;
+
+    // Badge on the service panel: white lettering on blue above a blue star
+    function drawOutdoorBadge(ctx, w, h) {
+      const blue = "#0d4f9e";
+      ctx.fillStyle = blue;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(14, 78, w - 28, h - 92);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 40px Archivo, Arial, sans-serif";
+      ctx.fillText("BLUE STAR", w / 2, 41, w - 24);
+      ctx.fillStyle = blue;
+      ctx.beginPath();
+      const cx = w / 2;
+      const cy = 78 + (h - 92) / 2 + 8;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 98 : 38;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawOutdoorInverter(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#1d6b63";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 62px Archivo, Arial, sans-serif";
+      ctx.fillText("INVERTER", w / 2, h / 2, w - 10);
+    }
+
+    function buildOutdoorUnit() {
+      const group = new THREE.Group();
+      group.visible = false;
+      scene.add(group);
+
+      const mat = (hex, roughness, metalness) => new THREE.MeshStandardMaterial({
+        color: srgb(hex), roughness, metalness: metalness || 0
+      });
+      const add = (parent, geometry, material, x, y, z) => {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+      const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const rod = (r, length) => new THREE.CylinderGeometry(r, r, length, 24);
+      // Positions read off the product photo: u across from the left, v down from the top
+      const X = (u) => (u - 0.5) * OU_W;
+      const Y = (v) => (0.5 - v) * OU_H;
+      const roundedShape = (w, h, r, shape) => {
+        const s = shape || new THREE.Shape();
+        s.moveTo(-w / 2 + r, -h / 2);
+        s.lineTo(w / 2 - r, -h / 2);
+        s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+        s.lineTo(w / 2, h / 2 - r);
+        s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+        s.lineTo(-w / 2 + r, h / 2);
+        s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+        s.lineTo(-w / 2, -h / 2 + r);
+        s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+        return s;
+      };
+
+      const paint = mat(0x9fabaa, 0.55, 0.15);
+      const shell = paint.clone(); // Front, sides and lid, which fade for the see-through view
+      const dark = mat(0x2a2f33, 0.75, 0.2);
+      const wire = mat(0xe4e6df, 0.45, 0.25);
+      const brass = mat(0xc59b3c, 0.3, 0.9);
+      const black = mat(0x141517, 0.5, 0.2);
+      const copper = mat(0xb87342, 0.35, 0.8);
+      const fanZ = OU_D / 2;
+      const fanX = X(0.345);
+      const fanY = Y(0.556);
+      const fanR = 0.452;
+
+      // Cabinet: back, sides, base, lid with its overhanging lip
+      add(group, box(OU_W, OU_H, 0.03), dark, 0, 0, -OU_D / 2 + 0.015);
+      [-1, 1].forEach((side) => add(group, box(0.03, OU_H, OU_D), shell, side * (OU_W / 2 - 0.015), 0, 0));
+      add(group, box(OU_W, 0.05, OU_D), paint, 0, Y(1) + 0.025, 0);
+      add(group, box(OU_W + 0.024, 0.06, OU_D + 0.024), shell, 0, Y(0) - 0.03, 0);
+      add(group, box(OU_W - 0.02, 0.008, 0.008), dark, 0, Y(0) - 0.066, fanZ + 0.001);
+
+      // Front plate with a round opening for the fan
+      const plate = new THREE.Shape();
+      plate.moveTo(-OU_W / 2, -OU_H / 2);
+      plate.lineTo(OU_W / 2, -OU_H / 2);
+      plate.lineTo(OU_W / 2, OU_H / 2 - 0.06);
+      plate.lineTo(-OU_W / 2, OU_H / 2 - 0.06);
+      const hole = new THREE.Path();
+      hole.absarc(fanX, fanY, fanR, 0, Math.PI * 2, true);
+      plate.holes.push(hole);
+      const face = add(group, new THREE.ExtrudeGeometry(plate, { depth: 0.025, bevelEnabled: false, curveSegments: 72 }), shell, 0, 0, fanZ - 0.025);
+
+      // Square-mesh wire guard inside a pressed rim
+      add(group, new THREE.TorusGeometry(fanR + 0.02, 0.022, 12, 96), shell, fanX, fanY, fanZ);
+      add(group, new THREE.TorusGeometry(fanR - 0.008, 0.008, 8, 96), wire, fanX, fanY, fanZ + 0.02);
+      const strand = (dx, dy, w, h) => {
+        add(group, box(w, h, 0.006), wire, fanX + dx, fanY + dy, fanZ + 0.024).castShadow = false;
+      };
+      for (let d = -fanR + 0.024; d < fanR; d += 0.048) strand(d, 0, 0.0055, 2 * Math.sqrt(fanR * fanR - d * d));
+      for (let d = -fanR + 0.03; d < fanR; d += 0.03) strand(0, d, 2 * Math.sqrt(fanR * fanR - d * d), 0.0045);
+      add(group, new THREE.TorusGeometry(0.008, 0.007, 8, 16), wire, fanX + fanR + 0.03, fanY, fanZ + 0.02);
+
+      // Fan: three broad ivory blades on a ringed hub
+      const fan = new THREE.Group();
+      fan.position.set(fanX, fanY, fanZ - 0.09);
+      group.add(fan);
+      const blade = new THREE.Shape();
+      blade.moveTo(0.1, -0.06);
+      blade.bezierCurveTo(0.2, -0.2, 0.38, -0.2, 0.44, -0.05);
+      blade.bezierCurveTo(0.46, 0.12, 0.36, 0.28, 0.2, 0.27);
+      blade.bezierCurveTo(0.14, 0.18, 0.08, 0.1, 0.06, 0.04);
+      const bladeMat = mat(0xbdb58a, 0.55, 0.05);
+      bladeMat.side = THREE.DoubleSide;
+      for (let i = 0; i < 3; i++) {
+        const arm = new THREE.Group();
+        arm.rotation.z = (i * Math.PI * 2) / 3 + 0.3;
+        add(arm, new THREE.ShapeGeometry(blade, 32), bladeMat, 0, 0, 0).rotation.x = 0.28;
+        fan.add(arm);
+      }
+      const hubMat = mat(0xb3ab80, 0.55, 0.05);
+      add(fan, rod(0.135, 0.07), hubMat, 0, 0, 0.01).rotation.x = Math.PI / 2;
+      add(fan, new THREE.TorusGeometry(0.085, 0.012, 8, 48), hubMat, 0, 0, 0.05);
+      add(fan, rod(0.028, 0.03), dark, 0, 0, 0.05).rotation.x = Math.PI / 2;
+      // Motor struts behind the blades
+      add(group, box(0.05, OU_H - 0.1, 0.02), dark, fanX, -0.01, fanZ - 0.17);
+      add(group, box(0.88, 0.045, 0.02), dark, fanX, fanY, fanZ - 0.17);
+
+      // Raised service panel with badge, wordmark and pressed ribs
+      const panelW = X(0.958) - X(0.69);
+      const panelH = Y(0.13) - Y(0.935);
+      const panelX = (X(0.958) + X(0.69)) / 2;
+      const panelY = (Y(0.13) + Y(0.935)) / 2;
+      add(group, new THREE.ExtrudeGeometry(roundedShape(panelW, panelH, 0.045), {
+        depth: 0.008, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3
+      }), shell, panelX, panelY, fanZ);
+      const trim = []; // Stuck on the cover, so hidden with it
+      const print = (w, h, draw, pw, ph, x, y) => {
+        const mesh = add(group, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+          map: canvasTexture(pw, ph, draw), transparent: true, toneMapped: false, color: srgb(0xe4e7e8)
+        }), x, y, fanZ + 0.0185);
+        mesh.castShadow = false;
+        trim.push(mesh);
+      };
+      print(X(0.884) - X(0.744), Y(0.226) - Y(0.475), drawOutdoorBadge, 280, 324, X(0.814), (Y(0.226) + Y(0.475)) / 2);
+      print(0.27, 0.0506, drawOutdoorInverter, 400, 75, X(0.814), Y(0.576));
+      const rib = mat(0x86908f, 0.6, 0.1);
+      [0.79, 0.86].forEach((v) => trim.push(add(group, box(panelW - 0.08, 0.008, 0.004), rib, panelX, Y(v), fanZ + 0.018)));
+
+      // Screws
+      [[0.13, 0.065], [0.66, 0.065], [0.94, 0.065], [0.03, 0.96], [0.33, 0.97], [0.66, 0.97]].forEach(([u, v]) => {
+        add(group, rod(0.012, 0.008), dark, X(u), Y(v), fanZ + 0.004).rotation.x = Math.PI / 2;
+      });
+
+      // Right side: wiring cover above, the two brass service valves below
+      add(group, box(0.05, 0.27, 0.2), mat(0xeceee9, 0.55), OU_W / 2 + 0.02, Y(0.27), 0.09);
+      [0.72, 0.82].forEach((v, i) => {
+        const r = i ? 0.028 : 0.036;
+        add(group, rod(r, 0.09), brass, OU_W / 2 + 0.04, Y(v), 0.12).rotation.z = Math.PI / 2;
+        add(group, rod(r * 1.3, 0.025), brass, OU_W / 2 + 0.05, Y(v), 0.12).rotation.z = Math.PI / 2;
+        add(group, rod(r * 0.8, 0.035), black, OU_W / 2 + 0.1, Y(v), 0.12).rotation.z = Math.PI / 2;
+        add(group, rod(0.015, 0.06), brass, OU_W / 2 + 0.045, Y(v) + r + 0.015, 0.12);
+      });
+
+      // Feet
+      [0.17, 0.82].forEach((u) => {
+        add(group, box(0.1, 0.035, OU_D + 0.06), paint, X(u), Y(1) - 0.018, 0);
+        add(group, box(0.14, 0.012, 0.06), dark, X(u), Y(1) - 0.04, fanZ + 0.02);
+      });
+
+      // Inside: condenser coil fins behind the fan, compressor and its piping
+      const finMat = mat(0x8d979f, 0.45, 0.75);
+      finMat.emissive = srgb(0xff5a1f);
+      finMat.emissiveIntensity = 0;
+      for (let i = 0; i < 46; i++) add(group, box(0.007, OU_H - 0.16, 0.05), finMat, -OU_W / 2 + 0.08 + i * 0.024, -0.01, -OU_D / 2 + 0.07);
+      add(group, box(0.02, OU_H - 0.1, OU_D - 0.06), dark, X(0.67), -0.01, -0.01);
+
+      const compX = X(0.82);
+      const compressor = new THREE.Group();
+      compressor.position.set(compX, -0.2, 0.01);
+      group.add(compressor);
+      const shellMat = mat(0x191c20, 0.4, 0.6);
+      shellMat.emissive = srgb(0xff7a2e);
+      shellMat.emissiveIntensity = 0;
+      add(compressor, rod(0.15, 0.46), shellMat, 0, -0.03, 0);
+      add(compressor, new THREE.SphereGeometry(0.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat, 0, 0.2, 0);
+      add(compressor, rod(0.055, 0.3), shellMat, -0.17, -0.08, 0.08); // Accumulator
+      [-0.1, 0.1].forEach((x) => add(group, box(0.05, 0.04, 0.2), dark, compX + x, -0.49, 0.01));
+      const pipe = (points) => add(group,
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 48, 0.016, 12), copper, 0, 0, 0);
+      pipe([[compX, 0.15, 0.01], [compX, 0.36, 0.01], [compX - 0.18, 0.42, -0.1], [X(0.64), 0.38, -0.2]]);
+      pipe([[compX - 0.17, -0.14, 0.09], [compX - 0.2, 0.2, 0.13], [compX + 0.04, 0.28, 0.12], [compX + 0.18, -0.1, 0.12], [OU_W / 2, Y(0.72), 0.12]]);
+
+      // Warm air blown out by the fan
+      const count = 260;
+      const seeds = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i++) seeds[i] = Math.random();
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+      geometry.setAttribute("seed", new THREE.BufferAttribute(seeds, 3));
+      const air = new THREE.Points(geometry, new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uFlow: { value: 0 }, uOpacity: { value: 0 }, uColor: { value: new THREE.Color(0xf08a3c) }, uScale: { value: 1 } },
+        vertexShader: `
+          attribute vec3 seed; uniform float uFlow, uScale; varying float vFade;
+          void main() {
+            float t = fract(seed.x + uFlow * (0.7 + 0.6 * seed.z));
+            float a = seed.y * 6.2831 + t * 2.4;
+            float r = sqrt(seed.z) * ${fanR.toFixed(3)} * (0.75 + t * 0.9);
+            vec3 p = vec3(${fanX.toFixed(3)} + cos(a) * r, ${fanY.toFixed(3)} + sin(a) * r + t * t * 0.18, ${fanZ.toFixed(3)} + 0.05 + t * 1.15);
+            vFade = sin(t * 3.14159);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_PointSize = uScale * (5.0 + 9.0 * t) / -mv.z;
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: `
+          uniform float uOpacity; uniform vec3 uColor; varying float vFade;
+          void main() {
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            if (d > 1.0) discard;
+            gl_FragColor = vec4(uColor, (1.0 - d) * vFade * uOpacity);
+          }`
+      }));
+      air.frustumCulled = false;
+      group.add(air);
+
+      outdoor = { group, fan, compressor, compX, shellMat, finMat, air, shell, face, trim, spin: { value: 0 } };
+    }
+
+    function setOutdoorView(show) {
+      if (!outdoor) return;
+      outdoor.group.visible = show;
+      acGroup.visible = !show;
+      airflowMesh.visible = !show;
+      wallOcclusion.visible = !show;
+      const note = document.getElementById("outdoorNote");
+      if (note) note.hidden = !show;
+      container.setAttribute("aria-label", `Blue Star IC318QNU ${show ? "outdoor" : "indoor"} unit. Drag to orbit, scroll to zoom.`);
+      renderOutdoorNote();
+    }
+
+    function toggleSeeThrough() {
+      outdoorSeeThrough = !outdoorSeeThrough;
+      const shell = outdoor.shell;
+      shell.transparent = outdoorSeeThrough;
+      shell.opacity = outdoorSeeThrough ? 0.14 : 1;
+      shell.depthWrite = !outdoorSeeThrough;
+      shell.needsUpdate = true;
+      outdoor.face.castShadow = !outdoorSeeThrough;
+      outdoor.trim.forEach((mesh) => { mesh.visible = !outdoorSeeThrough; });
+      const button = document.getElementById("seeInsideBtn");
+      button.textContent = outdoorSeeThrough ? "Close cover" : "See inside";
+      button.setAttribute("aria-pressed", String(outdoorSeeThrough));
+    }
+
+    function renderOutdoorNote() {
+      const text = document.getElementById("outdoorText");
+      if (!text) return;
+      const status = compressorStatus();
+      text.textContent = !status.known ? status.text
+        : `Compressor ${status.on ? "running" : "off"} · ${status.watts} W`;
+      text.parentElement.classList.toggle("running", !!status.on);
+    }
+
+    function animateOutdoor(delta, time) {
+      if (!outdoor || !outdoor.group.visible) return;
+      const status = compressorStatus();
+      const on = !!status.on;
+      const load = status.load || 0;
+      // The outdoor fan has no sensor: it is shown following the compressor, with a soft start and stop
+      outdoor.spin.value += ((on ? 7 + load * 11 : 0) - outdoor.spin.value) * Math.min(1, delta * 1.8);
+      if (!REDUCED_MOTION) outdoor.fan.rotation.z -= outdoor.spin.value * delta;
+
+      const pulse = REDUCED_MOTION ? 0 : Math.sin(time * (5 + load * 8));
+      outdoor.shellMat.emissiveIntensity = THREE.MathUtils.lerp(outdoor.shellMat.emissiveIntensity, on ? 0.45 + load * 0.3 + pulse * 0.15 : 0, 0.08);
+      outdoor.finMat.emissiveIntensity = THREE.MathUtils.lerp(outdoor.finMat.emissiveIntensity, on ? 0.12 + load * 0.22 : 0, 0.04);
+      outdoor.compressor.position.x = outdoor.compX + (on && !REDUCED_MOTION ? Math.sin(time * 70) * 0.0022 : 0);
+
+      const flow = outdoor.air.material.uniforms;
+      flow.uScale.value = renderer.domElement.height / 200;
+      if (!REDUCED_MOTION) flow.uFlow.value += delta * (0.25 + load * 0.45);
+      flow.uOpacity.value = THREE.MathUtils.lerp(flow.uOpacity.value, on ? 0.45 + load * 0.35 : 0, 0.04);
+    }
+
+    // ------------------------------------------------------------------
     // Orbit controls
     // ------------------------------------------------------------------
     function setupOrbitListeners() {
@@ -3630,6 +3994,14 @@ html.modal-open body {
       mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
 
+      if (state.currentCameraView === "outdoor") {
+        if (raycaster.intersectObject(outdoor.group, true).some((hit) => hit.object.isMesh)) {
+          playAudio("click");
+          toggleSeeThrough();
+        }
+        return;
+      }
+
       const hits = raycaster.intersectObjects([louverMesh, displayMesh].filter(Boolean), false);
       if (!hits.length) return;
 
@@ -3665,7 +4037,7 @@ html.modal-open body {
       return Math.max(3.2, Math.min(7, Math.max(widthDistance, heightDistance)));
     }
 
-    const VIEW_ZOOM = { hero: 1, airflow: 1.12, xray: 0.95, display: 0.6 };
+    const VIEW_ZOOM = { hero: 1, airflow: 1.12, xray: 0.95, display: 0.6, outdoor: 1.36 };
 
     function updateResponsiveCamera() {
       const width = container.clientWidth;
@@ -3702,10 +4074,12 @@ html.modal-open body {
         hero: { target: [0, -0.02, 0], theta: HERO_VIEW.theta, phi: HERO_VIEW.phi },
         airflow: { target: [-0.1, -0.12, 0.4], theta: -0.9, phi: 1.6 },
         xray: { target: [0, 0, 0], theta: -0.32, phi: 1.42 },
-        display: { target: [DISPLAY_X - 0.1, 0.08, 0.2], theta: 0.22, phi: 1.52 }
+        display: { target: [DISPLAY_X - 0.1, 0.08, 0.2], theta: 0.22, phi: 1.52 },
+        outdoor: { target: [0.08, 0.1, 0], theta: -0.42, phi: 1.5 }
       };
       const view = views[viewKey] || views.hero;
       setXrayMode(viewKey === "xray");
+      setOutdoorView(viewKey === "outdoor");
       tween.to(cameraOrbit.target, { x: view.target[0], y: view.target[1], z: view.target[2], duration: 0.7 });
       tween.to(cameraOrbit, {
         targetTheta: view.theta,
@@ -3799,6 +4173,8 @@ html.modal-open body {
         const pulse = Math.max(1, (state.compHz || 0) / 15);
         coilMat.emissiveIntensity = running ? 0.55 + Math.sin(time * pulse) * 0.2 : 0.12;
       }
+
+      animateOutdoor(delta, time);
 
       updateCameraFromOrbit();
       renderer.render(scene, camera);
@@ -4289,6 +4665,7 @@ html.modal-open body {
     }
 
     function renderUI() {
+      renderOutdoorNote();
       const perms = getControlPermissions();
       const pBtn = document.getElementById("mainPowerBtn");
       const pTxt = document.getElementById("powerBtnText");
@@ -4525,10 +4902,9 @@ html.modal-open body {
           compHzVal.textContent = "Standby";
         } else if (perms.isFanMode) {
           compHzVal.textContent = "Off";
-        } else if (state.compHz != null && state.compHz > 0) {
-          compHzVal.textContent = `${state.compHz} Hz`;
         } else {
-          compHzVal.textContent = "Idle";
+          const status = compressorStatus();
+          compHzVal.textContent = !status.known ? "—" : status.on ? "Running" : "Idle";
         }
 
         coilTempVal.textContent = state.coilTemp != null ? `${state.coilTemp.toFixed(1)}°C` : "—";
